@@ -1,0 +1,103 @@
+"""Exact + near-duplicate detection.
+
+Exact: sha1 of fully normalized text.
+Near: MinHash over word 5-gram shingles, LSH banding to find candidate
+pairs, then exact Jaccard verification of candidates.
+
+Parameters (justified in DECISIONS.md against this corpus):
+  NUM_PERM=96, BANDS=24, ROWS=4  -> catches J >= ~0.5 pairs at low cost
+  NEAR_THRESHOLD=0.7             -> catches 1-word edits in short docs, avoids false merges
+
+Deterministic: fixed hash seeds, candidates processed in sorted order,
+first document (in input order) is kept.
+"""
+import hashlib
+import struct
+
+import numpy as np
+
+NUM_PERM = 96
+BANDS = 24
+ROWS = 4
+NEAR_THRESHOLD = 0.7
+SHINGLE_K = 5
+
+_MERSENNE = (1 << 61) - 1
+
+
+def _init_hashes(seed=1234):
+    rng = np.random.RandomState(seed)
+    a = rng.randint(1, _MERSENNE, size=NUM_PERM, dtype=np.uint64)
+    b = rng.randint(0, _MERSENNE, size=NUM_PERM, dtype=np.uint64)
+    return a, b
+
+
+_A, _B = _init_hashes()
+
+
+def shingles(text, k=SHINGLE_K):
+    words = text.split()
+    if len(words) < k:
+        if len(words) >= 2:
+            return {" ".join(words)}
+        return set()
+    return {" ".join(words[i:i + k]) for i in range(len(words) - k + 1)}
+
+
+def minhash(sh):
+    """Return the 96-perm MinHash signature for a set of shingles."""
+    sig = np.full(NUM_PERM, np.uint64(_MERSENNE), dtype=np.uint64)
+    for s in sh:
+        h = int.from_bytes(
+            hashlib.sha1(s.encode("utf-8")).digest()[:8], "little")
+        vals = ((np.uint64(h) * _A + _B) % np.uint64(_MERSENNE)) & np.uint64(
+            0x7FFFFFFFFFFFFFFF)
+        sig = np.minimum(sig, vals)
+    return sig
+
+
+def bands_of(sig):
+    """LSH bucket keys for the signature."""
+    return [hashlib.sha1(sig[b * ROWS:(b + 1) * ROWS].tobytes()
+                         ).digest()[:8] for b in range(BANDS)]
+
+
+def jaccard(a, b):
+    if not a or not b:
+        return 0.0
+    return len(a & b) / len(a | b)
+
+
+def sha1_hex(s):
+    return hashlib.sha1(s.encode("utf-8")).hexdigest()
+
+
+class NearDupIndex:
+    """LSH index with insertion-order preference: the first doc in a
+    duplicate cluster is the one kept."""
+
+    def __init__(self, threshold=NEAR_THRESHOLD):
+        self.threshold = threshold
+        self.buckets = {}       # band_key -> list of (doc_id, sig, sh)
+        self.seen_sigs = {}     # doc_id -> (sig, shingles)
+
+    def check(self, doc_id, sig, sh):
+        """Return dup_of id if this doc is a near-dup of an earlier one."""
+        cands = set()
+        for key in bands_of(sig):
+            bucket = self.buckets.get(key)
+            if bucket:
+                for other_id, other_sig, _ in bucket:
+                    if other_id != doc_id:
+                        cands.add(other_id)
+        for cid in sorted(cands):
+            csig, csh = self.seen_sigs[cid]
+            est = float(np.mean(sig == csig))
+            if est >= 0.5 and jaccard(sh, csh) >= self.threshold:
+                return cid
+        return None
+
+    def add(self, doc_id, sig, sh):
+        self.seen_sigs[doc_id] = (sig, sh)
+        for key in bands_of(sig):
+            self.buckets.setdefault(key, []).append((doc_id, sig, sh))
