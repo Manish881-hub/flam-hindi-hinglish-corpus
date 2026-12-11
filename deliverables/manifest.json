@@ -1,0 +1,116 @@
+{
+  "thresholds": {
+    "near_dup_jaccard": 0.7,
+    "minhash_perms": 96,
+    "lsh_bands": 24,
+    "lsh_rows": 4,
+    "shingle_k": 5,
+    "min_chars": 20,
+    "max_chars": 100000,
+    "min_alpha_ratio": 0.3,
+    "max_content_word_repeat": 0.25,
+    "max_line_repeat": 0.8
+  },
+  "counts": {
+    "input": 372885,
+    "stage_langid": 6444,
+    "stage_kept": 317864,
+    "stage_filter": 8896,
+    "stage_dedup_exact": 37066,
+    "stage_dedup_near": 2615
+  },
+  "lang_counts": {
+    "hi-Latn": 145000,
+    "en": 1687,
+    "hi": 171177
+  },
+  "sources": {
+    "sangraha-hin": {
+      "id": "sangraha-hin",
+      "name": "AI4Bharat Sangraha, verified Hindi",
+      "url": "https://huggingface.co/datasets/ai4bharat/sangraha",
+      "license": "CC-BY-4.0",
+      "lang": "hi",
+      "download_date": "2026-12-11",
+      "files": [
+        {
+          "path": "raw/sangraha-hin/data-0.parquet",
+          "sha256": "001c615cca156edb0f99e7bdeabfa33fa6135f85d379b85999d8e071e3475d85",
+          "bytes": 378091240
+        }
+      ]
+    },
+    "hinglish-rvv": {
+      "id": "hinglish-rvv",
+      "name": "rvv-karma/English-Hinglish (train+test)",
+      "url": "https://huggingface.co/datasets/rvv-karma/English-Hinglish",
+      "license": "Apache-2.0",
+      "lang": "hi-Latn",
+      "download_date": "2026-12-11",
+      "files": [
+        {
+          "path": "raw/hinglish-rvv/train.parquet",
+          "sha256": "88418abbea0b123fad490e0f4ec685d710803f9272a62d08914ee8832565743b",
+          "bytes": 8198787
+        },
+        {
+          "path": "raw/hinglish-rvv/test.parquet",
+          "sha256": "d99c41e0a1eb8fdacf0ddb5e09153d93c16a549df1cea52e9b3e5a2c5a128fa4",
+          "bytes": 3497134
+        }
+      ]
+    },
+    "cmu-hinglish-dog": {
+      "id": "cmu-hinglish-dog",
+      "name": "festvox/cmu_hinglish_dog (train+test)",
+      "url": "https://huggingface.co/datasets/festvox/cmu_hinglish_dog",
+      "license": "CC-BY-SA-3.0",
+      "lang": "hi-Latn",
+      "download_date": "2026-12-11",
+      "files": [
+        {
+          "path": "raw/cmu-hinglish-dog/train.parquet",
+          "sha256": "ce36a4aa054be82e6fc6857afa796fd1145b6544566e9151655b799ef17bf22a",
+          "bytes": 843924
+        },
+        {
+          "path": "raw/cmu-hinglish-dog/test.parquet",
+          "sha256": "75aac173d55983b24852fc30f097a60e11e9055cfef485b719e80f77d1c7767e",
+          "bytes": 99568
+        }
+      ]
+    }
+  },
+  "input_files": [
+    {
+      "source": "cmu-hinglish-dog",
+      "file": "cmu-hinglish-dog/test.parquet",
+      "docs": 960,
+      "sha256": null
+    },
+    {
+      "source": "cmu-hinglish-dog",
+      "file": "cmu-hinglish-dog/train.parquet",
+      "docs": 8060,
+      "sha256": null
+    },
+    {
+      "source": "hinglish-rvv",
+      "file": "hinglish-rvv/test.parquet",
+      "docs": 56731,
+      "sha256": null
+    },
+    {
+      "source": "hinglish-rvv",
+      "file": "hinglish-rvv/train.parquet",
+      "docs": 132371,
+      "sha256": null
+    },
+    {
+      "source": "sangraha-hin",
+      "file": "sangraha-hin/data-0.parquet",
+      "docs": 174763,
+      "sha256": null
+    }
+  ]
+}
