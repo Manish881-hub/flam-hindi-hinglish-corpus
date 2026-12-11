@@ -24,6 +24,15 @@ _HI_LATIN_WORDS = {
     "se","ko","woh","wo","ye","yeh","is","bahut","sab","log","apna","apni",
     "bas","chalo","chalega","nah","haanji","namaste","namaskar","dhanyavad",
 }
+# Unambiguous Hinglish markers: one hit is enough (a real English sentence
+# essentially never contains them). Calibrated via Jev audit, see DECISIONS.md.
+_HI_STRONG = {
+    "karo","kare","banaye","bajao","dwara","mujhe","apne","rahe","rahi",
+    "rahega","rahegi","hogi","hoga","waalo","walo","kholo","batao","bhejo",
+    "pucho","namaste","bhai","yaar","acha","achha","nahi","nahin","matlab",
+    "zyada","jaldi","abhi","chalo","haan","nhi",
+}
+
 _EN_STOP = {
     "the","and","is","are","was","were","of","to","in","that","it","for",
     "with","as","on","at","by","this","be","have","from","or","an","which",
@@ -51,6 +60,8 @@ def classify(text: str) -> str:
     tokens = re.findall(r"[a-zA-Z]+", s.lower())
     if not tokens:
         return "other"
+    if any(t in _HI_STRONG for t in tokens):
+        return "hi-Latn"
     hinglish_hits = sum(1 for t in tokens if t in _HI_LATIN_WORDS)
     en_hits = sum(1 for t in tokens if t in _EN_STOP)
     # Code-mixed Hinglish has Hinglish function words (postpositions, verbs)

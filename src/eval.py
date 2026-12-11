@@ -108,6 +108,7 @@ def main():
     n_exact = n_roman = n_near = 0
     with open(cont_path, "w") as cf:
         for ev in eval_items:
+            ev_id = ev.get("eval_id", ev.get("id"))
             t_norm = basic(ev["text"])
             t_roman = romanize(ev["text"])
             hits = {}  # method -> set(train_ids)
@@ -119,20 +120,20 @@ def main():
             # exact on romanized key catches both exact and script-variant copies
             rk = sha1_hex(t_roman)
             if rk in train_roman_exact:
-                ids = [i for i in train_roman_exact[rk] if i != ev["eval_id"]]
+                ids = [i for i in train_roman_exact[rk] if i != ev_id]
                 if ids:
                     # distinguish exact vs script-normalized
                     hits.setdefault("normalized", set()).update(ids)
 
             # near dup on romanized shingles
             sh = shingles(t_roman)
-            dup = index.check(ev.get("eval_id", ev.get("id")), minhash(sh), sh)
+            dup = index.check(ev_id, minhash(sh), sh)
             if dup is not None:
                 hits.setdefault("near_dup", set()).add(dup)
 
             if hits:
                 cf.write(json.dumps({
-                    "eval_id": ev.get("eval_id", ev.get("id")),
+                    "eval_id": ev_id,
                     "train_ids": sorted(i for s in hits.values() for i in s),
                     "method": sorted(hits.keys()),
                 }, ensure_ascii=False) + "\n")
