@@ -9,11 +9,23 @@ years, prices are untouched.
 """
 import re
 
+PUNCT = ".,!?;:\"'()[]{}<>\u0964\u0965-"
+
+# Hindi + English function words that legitimately repeat in prose.
+_STOPWORDS = {
+    "hai","hain","hoon","thi","tha","the","ka","ki","ke","ko","me","mein",
+    "se","par","aur","ya","jo","ki","bhi","nahi","nahin","na","to","hi",
+    "ek","koi","kuch","kar","hone","hua","hote","huyi","liye","wala","wale",
+    "the","of","and","in","on","for","with","to","a","an","is","are","was",
+    "were","that","it","this","as","by","at","from","or","be","have","has",
+    "had","not","but","they","he","she","we","you","i",
+}
+
 MIN_CHARS = 30          # drop tiny fragments
 MAX_CHARS = 100_000     # drop pathological huge docs
 MIN_ALPHA_RATIO = 0.30  # letters / total chars
 MIN_WORDS = 5
-MAX_WORD_REPEAT = 0.5   # >50% same word => spam
+MAX_CONTENT_REPEAT = 0.25  # <25% unique content words => spam
 MAX_LINE_REPEAT = 0.8   # >80% identical lines => boilerplate
 
 
@@ -72,7 +84,11 @@ def quality_check(text):
     words = t.lower().split()
     if len(words) < MIN_WORDS:
         return "too_few_words"
-    if len(set(words)) / len(words) < MAX_WORD_REPEAT:
+    # Repetition over CONTENT words only: Hindi/English function words
+    # (hai, ke, ki, the, of...) repeat heavily in legitimate prose, so raw
+    # uniq-ratio false-positives on news articles (found in audit).
+    content = [w for w in words if w.strip(PUNCT) and w not in _STOPWORDS]
+    if len(content) >= 10 and len(set(content)) / len(content) < MAX_CONTENT_REPEAT:
         return "high_word_repetition"
     lines = [l.strip() for l in t.splitlines() if l.strip()]
     if len(lines) >= 5:
