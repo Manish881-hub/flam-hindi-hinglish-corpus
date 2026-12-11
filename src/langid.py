@@ -23,6 +23,10 @@ _HI_LATIN_WORDS = {
     "dekho","dekha","dekh","jao","aao","aana","lena","dena","par","pe",
     "se","ko","woh","wo","ye","yeh","is","bahut","sab","log","apna","apni",
     "bas","chalo","chalega","nah","haanji","namaste","namaskar","dhanyavad",
+    # added after Jev audit FP: "sabhi alarms dikhao", "soona soona laage.."
+    # dropped as lang_other; standard forms the lists missed
+    "dikhao","dikhaao","dikho","dikh","sabhi","soona","sunna","laage","laag",
+    "dhundo","dhund","sunao","bolao","likho","padho","sikho","khaido",
 }
 # Unambiguous Hinglish markers: one hit is enough (a real English sentence
 # essentially never contains them). Calibrated via Jev audit, see DECISIONS.md.
@@ -31,6 +35,8 @@ _HI_STRONG = {
     "rahega","rahegi","hogi","hoga","waalo","walo","kholo","batao","bhejo",
     "pucho","namaste","bhai","yaar","acha","achha","nahi","nahin","matlab",
     "zyada","jaldi","abhi","chalo","haan","nhi",
+    # added after Jev audit FP (unambiguous imperatives)
+    "dikhao","dikhaao","dhundo","sunao","likho","padho","sabhi",
 }
 
 _EN_STOP = {

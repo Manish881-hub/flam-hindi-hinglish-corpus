@@ -21,10 +21,13 @@ _STOPWORDS = {
     "had","not","but","they","he","she","we","you","i",
 }
 
-MIN_CHARS = 30          # drop tiny fragments
+MIN_CHARS = 20          # was 30; Jev audit FP-rate 1.00 on too_short: short
+                        # Hinglish commands ("Prague me kitni thand hai") are
+                        # exactly the user-style text this corpus wants
 MAX_CHARS = 100_000     # drop pathological huge docs
 MIN_ALPHA_RATIO = 0.30  # letters / total chars
-MIN_WORDS = 5
+MIN_WORDS = 4           # was 5; Jev audit: 4-word utterances
+                        # ("pleaseFriday ka weather bataye") judged keep-able
 MAX_CONTENT_REPEAT = 0.25  # <25% unique content words => spam
 MAX_LINE_REPEAT = 0.8   # >80% identical lines => boilerplate
 
@@ -41,7 +44,9 @@ _EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 _URL = re.compile(r"https?://\S+")
 _HTML = re.strip if False else re.compile(r"<[a-zA-Z/][^>]{0,200}>")
 _MARKUP_SIGNS = re.compile(r"(\{\\|\}\\|[<>]{2,}|&[a-z]+;)")
-_MOJIBAKE = re.compile("[\ufffd\u00c2\u00c3]{2,}")
+_MOJIBAKE = re.compile("[\ufffd\u00c2\u00c3]{3,}")
+# was {2,}; Jev audit FP-rate 0.75: two stray Latin-1 bytes in an otherwise
+# clean Hindi news doc should not kill the whole document
 
 
 def redact_pii(text):
