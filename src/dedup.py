@@ -74,11 +74,19 @@ def sha1_hex(s):
 
 class NearDupIndex:
     """LSH index with insertion-order preference: the first doc in a
-    duplicate cluster is the one kept."""
+    duplicate cluster is the one kept.
+
+    Buckets store only doc ids (signatures live once in seen_sigs) and each
+    bucket scan is capped at the SCAN_CAP most recent ids. Without the cap,
+    boilerplate-heavy news creates giant buckets and every new doc
+    re-verifies thousands of candidates (O(n^2) on pathological inputs).
+    The cap is deterministic (fixed slice of insertion order)."""
+
+    SCAN_CAP = 64
 
     def __init__(self, threshold=NEAR_THRESHOLD):
         self.threshold = threshold
-        self.buckets = {}       # band_key -> list of (doc_id, sig, sh)
+        self.buckets = {}       # band_key -> [doc_id, ...] (insertion order)
         self.seen_sigs = {}     # doc_id -> (sig, shingles)
 
     def check(self, doc_id, sig, sh):
@@ -87,10 +95,10 @@ class NearDupIndex:
         for key in bands_of(sig):
             bucket = self.buckets.get(key)
             if bucket:
-                for other_id, other_sig, _ in bucket:
-                    if other_id != doc_id:
-                        cands.add(other_id)
+                cands.update(bucket[-self.SCAN_CAP:])
         for cid in sorted(cands):
+            if cid == doc_id:
+                continue
             csig, csh = self.seen_sigs[cid]
             est = float(np.mean(sig == csig))
             if est >= 0.5 and jaccard(sh, csh) >= self.threshold:
@@ -100,4 +108,4 @@ class NearDupIndex:
     def add(self, doc_id, sig, sh):
         self.seen_sigs[doc_id] = (sig, sh)
         for key in bands_of(sig):
-            self.buckets.setdefault(key, []).append((doc_id, sig, sh))
+            self.buckets.setdefault(key, []).append(doc_id)

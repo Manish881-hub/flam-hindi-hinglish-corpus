@@ -31,7 +31,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from normalize import basic, romanize          # noqa: E402
 from langid import classify                    # noqa: E402
 from filters import redact_pii, quality_check, clean_markup  # noqa: E402
+from filters import (                          # noqa: E402
+    MIN_CHARS, MAX_CHARS, MIN_ALPHA_RATIO, MAX_CONTENT_REPEAT, MAX_LINE_REPEAT)
 from dedup import NearDupIndex, minhash, shingles, sha1_hex  # noqa: E402
+from dedup import NUM_PERM, BANDS, ROWS, NEAR_THRESHOLD, SHINGLE_K  # noqa: E402
 from readers import iter_file                  # noqa: E402
 
 
@@ -183,6 +186,10 @@ def main():
             file_key = os.path.relpath(path, raw_dir)
             if ledger.file_done(file_key):
                 counts["files_skipped_done"] += 1
+                manifest_files.append({
+                    "source": source_id, "file": file_key,
+                    "docs": None, "resumed": True,
+                })
                 continue
             n_in_file = 0
             for doc_id, raw_text in iter_file(path, source_id):
@@ -199,6 +206,11 @@ def main():
                     near_idx.add(doc_id, state[1], state[2])
                     lang_counts[clean["lang"]] += 1
                 counts["stage_" + (row["stage"] or "?")] += 1
+                if counts["input"] % 25000 == 0:
+                    print(f"... {counts['input']} docs in, "
+                          f"{counts['stage_kept']} kept, "
+                          f"mem-index buckets={len(near_idx.buckets)}",
+                          flush=True)
             ledger.mark_done(file_key)
             manifest_files.append({
                 "source": source_id, "file": file_key,
@@ -216,15 +228,16 @@ def main():
 
     manifest = {
         "thresholds": {
-            "near_dup_jaccard": 0.7,
-            "minhash_perms": 96,
-            "lsh_bands": 24,
-            "lsh_rows": 4,
-            "min_chars": 30,
-            "max_chars": 100_000,
-            "min_alpha_ratio": 0.30,
-            "max_word_repeat": 0.5,
-            "max_line_repeat": 0.8,
+            "near_dup_jaccard": NEAR_THRESHOLD,
+            "minhash_perms": NUM_PERM,
+            "lsh_bands": BANDS,
+            "lsh_rows": ROWS,
+            "shingle_k": SHINGLE_K,
+            "min_chars": MIN_CHARS,
+            "max_chars": MAX_CHARS,
+            "min_alpha_ratio": MIN_ALPHA_RATIO,
+            "max_content_word_repeat": MAX_CONTENT_REPEAT,
+            "max_line_repeat": MAX_LINE_REPEAT,
         },
         "counts": dict(counts),
         "lang_counts": dict(lang_counts),
