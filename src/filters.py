@@ -28,6 +28,12 @@ MAX_CHARS = 100_000     # drop pathological huge docs
 MIN_ALPHA_RATIO = 0.30  # letters / total chars
 MIN_WORDS = 4           # was 5; Jev audit: 4-word utterances
                         # ("pleaseFriday ka weather bataye") judged keep-able
+
+# Scope call (see DECISIONS.md): the deliverable is a Hindi + Hinglish
+# corpus. English is labelled by langid but not emitted, because the Jev
+# benchmark scored the 'en' bucket at 60% language agreement and mean
+# naturalness 0.515 - it is a mislabel/low-quality sink, not useful data.
+KEEP_EN = False
 MAX_CONTENT_REPEAT = 0.25  # <25% unique content words => spam
 MAX_LINE_REPEAT = 0.8   # >80% identical lines => boilerplate
 

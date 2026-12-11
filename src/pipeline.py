@@ -32,7 +32,8 @@ from normalize import basic, romanize          # noqa: E402
 from langid import classify                    # noqa: E402
 from filters import redact_pii, quality_check, clean_markup  # noqa: E402
 from filters import (                          # noqa: E402
-    MIN_CHARS, MAX_CHARS, MIN_ALPHA_RATIO, MAX_CONTENT_REPEAT, MAX_LINE_REPEAT)
+    MIN_CHARS, MAX_CHARS, MIN_ALPHA_RATIO, MAX_CONTENT_REPEAT, MAX_LINE_REPEAT,
+    KEEP_EN)
 from dedup import NearDupIndex, minhash, shingles, sha1_hex  # noqa: E402
 from dedup import NUM_PERM, BANDS, ROWS, NEAR_THRESHOLD, SHINGLE_K  # noqa: E402
 from readers import iter_file                  # noqa: E402
@@ -111,6 +112,11 @@ def process_doc(source_id, doc_id, raw_text, exact_seen, near_idx):
     lang = classify(text)
     if lang == "other":
         row.update(status="dropped", stage="langid", reason="lang_other")
+        return row, None, None
+    if lang == "en" and not KEEP_EN:
+        # labelled correctly, but out of scope for a Hindi/Hinglish corpus
+        row.update(status="dropped", stage="langid",
+                   reason="lang_en_out_of_scope")
         return row, None, None
 
     # 4. markup strip + quality filter
@@ -249,6 +255,7 @@ def main():
             "min_alpha_ratio": MIN_ALPHA_RATIO,
             "max_content_word_repeat": MAX_CONTENT_REPEAT,
             "max_line_repeat": MAX_LINE_REPEAT,
+            "keep_en": KEEP_EN,
         },
         "counts": dict(counts),
         "lang_counts": dict(lang_counts),

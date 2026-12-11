@@ -49,6 +49,15 @@ _HI_STRONG = {
     "ko","ki","ke","ka","se","bhi","hai","hain","tha","thi",
     "gaya","gayi","raha","karna","karke","wala","wali","wale",
     "apna","apni","puche","banaen","banao","lagao","karo","hoga",
+    # round 3: extracted from the actual Jev-adjudicated disagreements
+    # (pipeline said 'en', Jev said hi-Latn). All are unambiguous Hindi
+    # forms that English does not produce. Excluded as ambiguous: he, the,
+    # me, to, is, hue, hum, mere, fir, ab.
+    "kijiye","kesa","agar","jaoon","pahunchunga","paida","hoti","aati",
+    "subha","karden","khud","aap","jaati","dubara","dheeli","padh",
+    "mai","tum","woh","yeh","chahiye","theek","sahi","galat","sakta",
+    "sakti","sakte","karta","karti","karte","jaata","jaate","aata",
+    "aate","deta","deti","phir","bahut","thoda","zyada","hua","hui",
 }
 
 _EN_STOP = {

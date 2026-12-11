@@ -28,11 +28,20 @@ def main():
 
     total = sum(len(v) for v in by_lang.values())
     rng = random.Random(SEED)
+    # Proportional allocation with largest-remainder rounding so the sample
+    # is EXACTLY SAMPLE_SIZE rows (naive per-language round() can sum to
+    # 999 or 1001).
+    langs = sorted(by_lang)
+    exact = {l: SAMPLE_SIZE * len(by_lang[l]) / total for l in langs}
+    take = {l: int(exact[l]) for l in langs}
+    short = SAMPLE_SIZE - sum(take.values())
+    for l in sorted(langs, key=lambda x: exact[x] - take[x], reverse=True)[:short]:
+        take[l] += 1
     picked = []
-    for lang in sorted(by_lang):
+    for lang in langs:
         pool = by_lang[lang]
-        take = min(len(pool), round(SAMPLE_SIZE * len(pool) / total))
-        idxs = sorted(rng.sample(range(len(pool)), take))
+        k = min(take[lang], len(pool))
+        idxs = sorted(rng.sample(range(len(pool)), k))
         picked.extend(pool[i] for i in idxs)
 
     with gzip.open(out_path, "wt", encoding="utf-8") as g:
