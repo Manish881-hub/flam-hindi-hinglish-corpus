@@ -3,8 +3,11 @@
 - Streaming: pyarrow iter_batches over parquet row groups; nothing is
   fully loaded into memory.
 - Doc ids: sha1(source_id|filename|row_index) -> deterministic across runs.
-- Unknown files (follow-up session): generic parquet reader that picks the
-  longest string column, plus JSONL and plain-text fallbacks.
+- Known sources have a precise extractor (exact column). Unknown sources
+  fall back to a generic extractor that picks the longest string value in
+  the row, so the pipeline runs on an unseen file without code changes.
+- An explicit column name can be forced (--text-column / TEXT_COLUMN) for
+  the live follow-up: "run it on our file".
 - text None marks a malformed/empty row; the pipeline counts it as skipped.
 """
 import ast
@@ -13,8 +16,10 @@ import hashlib
 import json
 import os
 
-import pyarrow
 import pyarrow.parquet as pq
+
+# Optional global override, set by pipeline.py from --text-column.
+FORCED_COLUMN = None
 
 
 def doc_id(source_id, fname, idx):
@@ -41,24 +46,51 @@ def _cmu(row):
     return None
 
 
-def _longest_str(value):
+def _longest_str(value, depth=0):
+    """Longest string anywhere in a value, recursing into dicts/lists.
+    HF datasets commonly nest text ({"translation": {"hi_en": ...}}),
+    so a non-recursive extractor silently drops whole files."""
+    if depth > 6:
+        return None
     if isinstance(value, str):
         return value
     if isinstance(value, dict):
-        strs = [v for v in value.values() if isinstance(v, str)]
-        return max(strs, key=len) if strs else None
-    if isinstance(value, list):
-        strs = [v for v in value if isinstance(v, str)]
-        return max(strs, key=len) if strs else None
-    return None
+        strs = [_longest_str(v, depth + 1) for v in value.values()]
+    elif isinstance(value, list):
+        strs = [_longest_str(v, depth + 1) for v in value]
+    else:
+        return None
+    strs = [s for s in strs if s]
+    return max(strs, key=len) if strs else None
+
+
+def _generic(row):
+    """Unknown schema: longest string value in the row (handles nested
+    dict/list columns, which is how HF datasets often store translations)."""
+    best = None
+    for v in row.values():
+        s = _longest_str(v)
+        if s is not None and (best is None or len(s) > len(best)):
+            best = s
+    return best
+
+
+def _forced(row):
+    v = row.get(FORCED_COLUMN)
+    return v if isinstance(v, str) else _longest_str(v)
 
 
 def _pick(source_id):
+    """Precise extractor for known sources; generic for anything else."""
+    if FORCED_COLUMN:
+        return _forced
     if "sangraha" in source_id:
         return _sangraha
     if "cmu" in source_id:
         return _cmu
-    return _rvv_row
+    if "rvv" in source_id or "hinglish" in source_id:
+        return _rvv_row
+    return _generic
 
 
 def iter_parquet(path, source_id, extractor=None):
@@ -73,6 +105,13 @@ def iter_parquet(path, source_id, extractor=None):
                 text = extractor(row)
             except Exception:
                 text = None
+            if text is None and extractor is not _generic:
+                # defensive: a known-source extractor that misses (schema
+                # drift, renamed column) must not silently drop every row
+                try:
+                    text = _generic(row)
+                except Exception:
+                    text = None
             if text is not None and not isinstance(text, str):
                 text = None
             yield doc_id(source_id, os.path.basename(path), idx), text
@@ -87,7 +126,11 @@ def iter_jsonl(path, source_id):
         for line in f:
             text = None
             try:
-                text = _longest_str(json.loads(line))
+                obj = json.loads(line)
+                if FORCED_COLUMN and isinstance(obj, dict):
+                    text = _longest_str(obj.get(FORCED_COLUMN))
+                else:
+                    text = _longest_str(obj)
             except Exception:
                 text = None
             yield doc_id(source_id, os.path.basename(path), idx), text

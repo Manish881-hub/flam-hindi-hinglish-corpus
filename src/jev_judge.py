@@ -123,6 +123,7 @@ Q_PAIR = ["pair_verdict"]
 Q_FILTER = ["filter_verdict"]
 Q_LANGID = ["langid_verdict"]
 Q_CORPUS = ["corpus_lang", "corpus_natural"]
+Q_ADJUDICATE = ["adjudicate_lang"]
 
 
 def build_questions(question_names):
@@ -163,6 +164,26 @@ def build_questions(question_names):
                     "drop": ("Spam, boilerplate, garbled encoding, "
                              "meaningless fragments, or otherwise useless "
                              "for training"),
+                }),
+        }
+    if question_names == Q_ADJUDICATE:
+        # Deliberately different framing from Q_CORPUS/Q_EVAL: asks for the
+        # DOMINANT language, so a second call can adjudicate a disagreement
+        # instead of repeating the same question and getting the same answer.
+        return {
+            "verdict": Choice(
+                instructions=("Ignore proper nouns and English loanwords. "
+                              "What is the dominant language of the "
+                              "sentence itself?"),
+                criteria={
+                    "hi": ("Hindi grammar in Devanagari script; English "
+                            "words may appear but the sentence is Hindi"),
+                    "hi-Latn": ("Hindi grammar written in Latin script "
+                                 "(Hinglish), even if many words are "
+                                 "English"),
+                    "en": ("English grammar and vocabulary; Hindi words "
+                            "may appear only as names or loanwords"),
+                    "other": "Any other language",
                 }),
         }
     return {  # Q_LANGID

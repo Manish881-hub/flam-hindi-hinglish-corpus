@@ -11,17 +11,20 @@ _DEVG_DIGIT = re.compile(r"[०-९]")
 _ARABIC_DIGIT = re.compile(r"[0-9]")
 
 # Common Hinglish/Hindi function words in Latin script.
+# Deliberately EXCLUDED because they are also ordinary English words and
+# caused false 'en -> hi-Latn' flips: me, to, is, na, hi, par, the.
+# Their Hinglish forms are covered by _HI_STRONG postpositions instead.
 _HI_LATIN_WORDS = {
     "hai","hain","hain","nahi","nahin","kya","kyun","kyo","aur","hoga","thi",
-    "tha","hu","hoon","hun","mein","me","mera","meri","mera","tera",
+    "tha","hu","hoon","hun","mein","mera","meri","tera",
     "tera","koi","kuch","kar","karke","karna","karne","kiya","ki","ka","ke",
-    "liye","wala","wali","wale","bhi","to","tou","na","nhi","hn","haan","ha",
+    "liye","wala","wali","wale","bhi","tou","nhi","hn","haan","ha",
     "acha","achha","matlab","jaldi","abhi","kal","yaar","bhagwan","dost",
     "didi","bhai","bhaiya","behen","ammi","abbu","kaise","kaisa","kaisi",
     "kitna","kitni","kahan","kab","koi","kuch","jyada","zyada","kam",
     "karo","karna","karne","karke","batao","bata","bhejo","bhej","pucho",
-    "dekho","dekha","dekh","jao","aao","aana","lena","dena","par","pe",
-    "se","ko","woh","wo","ye","yeh","is","bahut","sab","log","apna","apni",
+    "dekho","dekha","dekh","jao","aao","aana","lena","dena","pe",
+    "se","ko","woh","wo","ye","yeh","bahut","sab","log","apna","apni",
     "bas","chalo","chalega","nah","haanji","namaste","namaskar","dhanyavad",
     # added after Jev audit FP: "sabhi alarms dikhao", "soona soona laage.."
     # dropped as lang_other; standard forms the lists missed
@@ -30,6 +33,11 @@ _HI_LATIN_WORDS = {
 }
 # Unambiguous Hinglish markers: one hit is enough (a real English sentence
 # essentially never contains them). Calibrated via Jev audit, see DECISIONS.md.
+# The postposition/verb set is the ROOT fix for code-mixed Hinglish being
+# labeled 'en': in "David ko puche how the roads are in Minneapolis" English
+# content words outnumber Hindi ones, but standalone 'ko' is Hindi grammar
+# that English never produces. Excluded on purpose: 'me', 'hi', 'na', 'par',
+# 'to', 'is' (all valid English words).
 _HI_STRONG = {
     "karo","kare","banaye","bajao","dwara","mujhe","apne","rahe","rahi",
     "rahega","rahegi","hogi","hoga","waalo","walo","kholo","batao","bhejo",
@@ -37,6 +45,10 @@ _HI_STRONG = {
     "zyada","jaldi","abhi","chalo","haan","nhi",
     # added after Jev audit FP (unambiguous imperatives)
     "dikhao","dikhaao","dhundo","sunao","likho","padho","sabhi",
+    # postpositions + core verbs: grammar markers, not vocabulary
+    "ko","ki","ke","ka","se","bhi","hai","hain","tha","thi",
+    "gaya","gayi","raha","karna","karke","wala","wali","wale",
+    "apna","apni","puche","banaen","banao","lagao","karo","hoga",
 }
 
 _EN_STOP = {

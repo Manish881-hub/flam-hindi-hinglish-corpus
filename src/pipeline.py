@@ -148,10 +148,21 @@ def process_doc(source_id, doc_id, raw_text, exact_seen, near_idx):
 
 
 def main():
-    if len(sys.argv) != 3:
-        print("usage: run.sh <raw_dir> <out_dir>")
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    if len(args) != 2:
+        print("usage: run.sh <raw_dir> <out_dir> [--text-column NAME]")
         return 1
-    raw_dir, out_dir = sys.argv[1], sys.argv[2]
+    raw_dir, out_dir = args
+    # optional: force a column name for an unseen file (live follow-up)
+    col = os.environ.get("TEXT_COLUMN")
+    if "--text-column" in sys.argv:
+        i = sys.argv.index("--text-column")
+        if i + 1 < len(sys.argv):
+            col = sys.argv[i + 1]
+    if col:
+        import readers
+        readers.FORCED_COLUMN = col
+        print(f"text column forced: {col}", flush=True)
     os.makedirs(os.path.join(out_dir, "clean"), exist_ok=True)
 
     clean_path = os.path.join(out_dir, "clean", "corpus.jsonl.gz")
