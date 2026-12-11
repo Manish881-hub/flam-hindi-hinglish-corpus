@@ -19,6 +19,9 @@ _HI_LATIN_WORDS = {
     "acha","achha","matlab","jaldi","abhi","kal","yaar","bhagwan","dost",
     "didi","bhai","bhaiya","behen","ammi","abbu","kaise","kaisa","kaisi",
     "kitna","kitni","kahan","kab","koi","kuch","jyada","zyada","kam",
+    "karo","karna","karne","karke","batao","bata","bhejo","bhej","pucho",
+    "dekho","dekha","dekh","jao","aao","aana","lena","dena","par","pe",
+    "se","ko","woh","wo","ye","yeh","is","bahut","sab","log","apna","apni",
     "bas","chalo","chalega","nah","haanji","namaste","namaskar","dhanyavad",
 }
 _EN_STOP = {
@@ -50,10 +53,13 @@ def classify(text: str) -> str:
         return "other"
     hinglish_hits = sum(1 for t in tokens if t in _HI_LATIN_WORDS)
     en_hits = sum(1 for t in tokens if t in _EN_STOP)
-    # English stopwords dominate => English; Hinglish markers dominate => hi-Latn
-    if hinglish_hits >= 2 and hinglish_hits >= en_hits:
+    # Code-mixed Hinglish has Hinglish function words (postpositions, verbs)
+    # alongside English content AND function words, so Hinglish markers win
+    # at a ratio, not a majority (calibrated against Jev audit, see
+    # DECISIONS.md): hinglish_hits >= 2 and >= half the English-stop hits.
+    if hinglish_hits >= 2 and hinglish_hits * 2 >= en_hits:
         return "hi-Latn"
-    if en_hits >= 2 and en_hits > hinglish_hits:
+    if en_hits >= 2:
         return "en"
     if hinglish_hits == 1 and en_hits == 0:
         return "hi-Latn"
