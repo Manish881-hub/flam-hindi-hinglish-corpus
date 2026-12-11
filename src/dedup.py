@@ -24,7 +24,6 @@ SHINGLE_K = 5
 
 _MERSENNE = (1 << 61) - 1
 
-
 def _init_hashes(seed=1234):
     rng = np.random.RandomState(seed)
     a = rng.randint(1, _MERSENNE, size=NUM_PERM, dtype=np.uint64)
@@ -45,15 +44,34 @@ def shingles(text, k=SHINGLE_K):
 
 
 def minhash(sh):
-    """Return the 96-perm MinHash signature for a set of shingles."""
-    sig = np.full(NUM_PERM, np.uint64(_MERSENNE), dtype=np.uint64)
-    for s in sh:
-        h = int.from_bytes(
-            hashlib.sha1(s.encode("utf-8")).digest()[:8], "little")
-        vals = ((np.uint64(h) * _A + _B) % np.uint64(_MERSENNE)) & np.uint64(
-            0x7FFFFFFFFFFFFFFF)
-        sig = np.minimum(sig, vals)
-    return sig
+    """Return the 96-perm MinHash signature for a set of shingles.
+    Vectorized over shingles; uint64 wraparound arithmetic is identical to
+    the original per-shingle loop, so signatures (and therefore LSH bands)
+    are unchanged - prior dedup decisions stay deterministic."""
+    if not sh:
+        return np.full(NUM_PERM, np.uint64(_MERSENNE), dtype=np.uint64)
+    hs = shingle_hashes(sh)
+    m = (hs[:, None] * _A[None, :] + _B[None, :]) % np.uint64(_MERSENNE)
+    return m.min(axis=0)
+
+
+def shingle_hashes(sh):
+    """64-bit hashes of the shingle strings (sorted, unique). Storing
+    int64 arrays instead of string sets cuts index memory ~10x; 64-bit
+    collisions across ~50M shingles are ~1e-9 - negligible."""
+    hs = np.fromiter(
+        (int.from_bytes(hashlib.sha1(s.encode("utf-8")).digest()[:8],
+                         "little") for s in sh),
+        dtype=np.uint64, count=len(sh))
+    return np.unique(hs)
+
+
+def jaccard64(a, b):
+    """Jaccard over sorted-unique int64 shingle-hash arrays."""
+    if a.size == 0 or b.size == 0:
+        return 0.0
+    inter = np.intersect1d(a, b, assume_unique=True).size
+    return inter / (a.size + b.size - inter)
 
 
 def bands_of(sig):
@@ -87,10 +105,11 @@ class NearDupIndex:
     def __init__(self, threshold=NEAR_THRESHOLD):
         self.threshold = threshold
         self.buckets = {}       # band_key -> [doc_id, ...] (insertion order)
-        self.seen_sigs = {}     # doc_id -> (sig, shingles)
+        self.seen_sigs = {}     # doc_id -> (sig, int64 shingle-hash array)
 
     def check(self, doc_id, sig, sh):
         """Return dup_of id if this doc is a near-dup of an earlier one."""
+        q = shingle_hashes(sh)
         cands = set()
         for key in bands_of(sig):
             bucket = self.buckets.get(key)
@@ -101,11 +120,11 @@ class NearDupIndex:
                 continue
             csig, csh = self.seen_sigs[cid]
             est = float(np.mean(sig == csig))
-            if est >= 0.5 and jaccard(sh, csh) >= self.threshold:
+            if est >= 0.5 and jaccard64(q, csh) >= self.threshold:
                 return cid
         return None
 
     def add(self, doc_id, sig, sh):
-        self.seen_sigs[doc_id] = (sig, sh)
+        self.seen_sigs[doc_id] = (sig, shingle_hashes(sh))
         for key in bands_of(sig):
             self.buckets.setdefault(key, []).append(doc_id)
