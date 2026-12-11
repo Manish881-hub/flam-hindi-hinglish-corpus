@@ -1,0 +1,62 @@
+"""Language labelling: exactly one of hi, hi-Latn, en, other.
+
+Script-based first (reliable), token evidence second.
+"""
+import re
+import unicodedata
+
+_DEVA = re.compile(r"[\u0900-\u097F]")
+_LATIN = re.compile(r"[A-Za-z]")
+_DEVG_DIGIT = re.compile(r"[०-९]")
+_ARABIC_DIGIT = re.compile(r"[0-9]")
+
+# Common Hinglish/Hindi function words in Latin script.
+_HI_LATIN_WORDS = {
+    "hai","hain","hain","nahi","nahin","kya","kyun","kyo","aur","hoga","thi",
+    "tha","hu","hoon","hun","mein","me","mera","meri","mera","tera",
+    "tera","koi","kuch","kar","karke","karna","karne","kiya","ki","ka","ke",
+    "liye","wala","wali","wale","bhi","to","tou","na","nhi","hn","haan","ha",
+    "acha","achha","matlab","jaldi","abhi","kal","yaar","bhagwan","dost",
+    "didi","bhai","bhaiya","behen","ammi","abbu","kaise","kaisa","kaisi",
+    "kitna","kitni","kahan","kab","koi","kuch","jyada","zyada","kam",
+    "bas","chalo","chalega","nah","haanji","namaste","namaskar","dhanyavad",
+}
+_EN_STOP = {
+    "the","and","is","are","was","were","of","to","in","that","it","for",
+    "with","as","on","at","by","this","be","have","from","or","an","which",
+}
+
+
+def classify(text: str) -> str:
+    s = text.strip()
+    if not s:
+        return "other"
+    deva = len(_DEVA.findall(s))
+    latin = len(_LATIN.findall(s))
+    total_alpha = deva + latin
+    if total_alpha == 0:
+        return "other"
+    deva_ratio = deva / total_alpha
+
+    # Any meaningful Devanagari presence => hi (incl. Devanagari + English mix)
+    if deva_ratio >= 0.15:
+        return "hi"
+    if deva_ratio > 0 and latin < 20 and deva >= 3:
+        return "hi"
+
+    # Latin script: distinguish hi-Latn vs en
+    tokens = re.findall(r"[a-zA-Z]+", s.lower())
+    if not tokens:
+        return "other"
+    hinglish_hits = sum(1 for t in tokens if t in _HI_LATIN_WORDS)
+    en_hits = sum(1 for t in tokens if t in _EN_STOP)
+    # English stopwords dominate => English; Hinglish markers dominate => hi-Latn
+    if hinglish_hits >= 2 and hinglish_hits >= en_hits:
+        return "hi-Latn"
+    if en_hits >= 2 and en_hits > hinglish_hits:
+        return "en"
+    if hinglish_hits == 1 and en_hits == 0:
+        return "hi-Latn"
+    if en_hits == 1 and hinglish_hits == 0:
+        return "en"
+    return "other"
