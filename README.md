@@ -10,6 +10,9 @@ locally in `judgments/jev_state.jsonl`.
 ## Quickstart
 
 ```bash
+# 0. environment (Python 3.10+)
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+
 # 1. download raw data (~390MB, records sha256 + license per file)
 ./download.sh raw
 
@@ -25,6 +28,10 @@ locally in `judgments/jev_state.jsonl`.
 
 Final corpus: **315,049 docs** (171,092 Hindi Devanagari + 143,957 Hinglish)
 from 372,885 input docs across 3 sources.
+
+`run.sh` calls `.venv/bin/python`, so create the venv at the repo root as
+shown above. Only `numpy` and `pyarrow` are needed for the pipeline itself;
+`typesafe-sdk` is used solely by the optional Jev layer.
 
 Running on an unseen file needs no code changes (generic extractor handles
 unknown schemas and nested columns); force a column with

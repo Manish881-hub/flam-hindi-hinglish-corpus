@@ -1,0 +1,7 @@
+# Core pipeline (run.sh) — offline, no network needed.
+numpy>=1.24
+pyarrow>=14.0
+
+# Optional: only for the Jev (TypeSafe AI) judgment/benchmark layer.
+# run.sh never imports this; src/jev_judge.py and src/jev_bench.py do.
+typesafe-sdk>=0.7
