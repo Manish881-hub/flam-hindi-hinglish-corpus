@@ -49,7 +49,20 @@ Outputs in `out/`:
 | `sample.jsonl.gz` | deterministic stratified 1,000-row sample |
 
 A copy of the eval set, sample, contamination report and manifest lives in
-`deliverables/`.
+`deliverables/`, plus two review aids so the corpus and ledger can be read
+**without running anything**:
+
+| file | contents |
+|---|---|
+| `deliverables/sample.jsonl` | the 1,000-row corpus sample, plain text (renders on GitHub) |
+| `deliverables/ledger_sample.jsonl` | 4,129 ledger rows, stratified so every `stage`/`reason` is represented (2,000 kept + up to 300 per drop reason) |
+| `deliverables/eval.jsonl` | the 200-item eval set |
+| `deliverables/contamination.jsonl` | leak report (empty on this run — see DECISIONS.md §5 for the positive control proving the check works) |
+| `deliverables/manifest.json` | sources, thresholds, funnel counts |
+
+Ledger row shape: `{id, source, status, stage, reason, dup_of}`. `status` is
+`kept` or `dropped`; `stage` names the stage that decided; `reason` is the
+specific rule; `dup_of` points at the kept doc for duplicates.
 
 ## Crash recovery
 
