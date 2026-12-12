@@ -1,6 +1,6 @@
 {
   "thresholds": {
-    "near_dup_jaccard": 0.7,
+    "near_dup_jaccard": 0.75,
     "minhash_perms": 96,
     "lsh_bands": 24,
     "lsh_rows": 4,
@@ -9,20 +9,20 @@
     "max_chars": 100000,
     "min_alpha_ratio": 0.3,
     "max_content_word_repeat": 0.25,
-    "max_line_repeat": 0.8
+    "max_line_repeat": 0.8,
+    "keep_en": false
   },
   "counts": {
     "input": 372885,
-    "stage_langid": 6444,
-    "stage_kept": 317864,
-    "stage_filter": 8896,
-    "stage_dedup_exact": 37066,
-    "stage_dedup_near": 2615
+    "stage_langid": 10010,
+    "stage_kept": 315249,
+    "stage_filter": 8626,
+    "stage_dedup_exact": 36766,
+    "stage_dedup_near": 2234
   },
   "lang_counts": {
-    "hi-Latn": 145000,
-    "en": 1687,
-    "hi": 171177
+    "hi-Latn": 144057,
+    "hi": 171192
   },
   "sources": {
     "sangraha-hin": {

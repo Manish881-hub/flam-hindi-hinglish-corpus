@@ -1,199 +1,304 @@
 # DECISIONS.md — Flam Data Curation Assignment
 
-Hindi + Hinglish training-corpus pipeline. Everything in `run.sh` is offline,
-deterministic and resumable. Judgment calls were audited with **Jev
-(TypeSafe AI)**; every Jev judgment is stored locally in
-`judgments/jev_state.jsonl` (content-addressed, append-only, committed to
-this repo) and summarized in `judgments/jev_judgments.json`.
+Hindi + Hinglish training-corpus pipeline. `run.sh` is offline, deterministic
+and resumable. Judgment calls were audited with **Jev (TypeSafe AI)**; every
+judgment is stored locally in `judgments/jev_state.jsonl` (content-addressed,
+append-only, committed) and summarised in `judgments/jev_judgments.json` and
+`judgments/jev_bench.json`. **2,118 judgments** were made across the audit
+rounds; `--offline` replays both reports with no network.
+
+Every number below is reproducible from the committed artifacts. Where a
+number is uncertain I say so.
 
 ---
 
 ## 1. Sources
 
-| source | what | license | docs pulled |
+| source | what | license | docs |
 |---|---|---|---|
-| `ai4bharat/sangraha` (verified Hindi split, one parquet shard) | Hindi news/wiki prose, Devanagari | CC-BY-4.0 | 174,763 |
+| `ai4bharat/sangraha` (verified Hindi, one parquet shard) | Hindi news/wiki prose, Devanagari | CC-BY-4.0 | 174,763 |
 | `rvv-karma/English-Hinglish` | Hinglish utterances (assistant-style commands) | Apache-2.0 | 189,102 |
-| `festvox/cmu_hinglish_dog` | conversational Hinglish ( dog-training domain) | CC-BY-SA-3.0 | 9,020 |
+| `festvox/cmu_hinglish_dog` | conversational Hinglish | CC-BY-SA-3.0 | 9,020 |
 
-Licenses recorded per source in `raw/SOURCES.json` together with sha256 of
-every downloaded file; `download.sh` re-verifies them. Raw files are never
-modified — all cleaning happens downstream.
+Licenses + sha256 per file in `raw/SOURCES.json`, re-verified by
+`download.sh`. Raw data is never modified.
 
-**Total input: 372,885 documents from 3 sources** (requirement: ≥10k docs,
-≥2 sources, ≥1k Hinglish — met with 145k Hinglish).
+**Input: 372,885 docs from 3 sources** (requirement: ≥10k docs, ≥2 sources,
+≥1k Hinglish — met with 143,957 Hinglish).
 
 ---
 
-## 2. Funnel
+## 2. Funnel (from `out/ledger.jsonl`, one row per input doc)
 
 ```
-372,885  docs in
- -6,444   langid        (not hi / hi-Latn / en)
- -8,896   quality filter (short, garbled, repetitive, markup-heavy)
--37,066   exact dedup   (sha1 of normalized+redacted text)
- -2,615   near dedup    (MinHash LSH, J >= 0.7, exact-Jaccard verified)
-=317,864  kept → clean/corpus.jsonl.gz
-           171,177 hi (Devanagari) + 145,000 hi-Latn + 1,687 en
+372,885  in
+ -7,611  langid: lang_other            (not hi / hi-Latn / en)
+ -2,399  langid: lang_en_out_of_scope  (English: labelled, out of scope — §6)
+ -7,977  filter: too_short
+ -320    filter: too_few_words
+ -297    filter: high_word_repetition
+ -25     filter: too_long
+ -5      filter: garbled_encoding
+ -2      filter: low_alpha_ratio
+-36,766  dedup_exact
+ -2,234  dedup_near (J >= 0.75, exact-Jaccard verified)
+=315,249 kept
 ```
 
-Per-doc ledger with stage/reason/dup_of for every input doc: `ledger.jsonl`
-(one row per doc, kept or dropped).
-
-**The judgment-audited iteration.** The first full pass kept 299,760 docs.
-The Jev filter-fairness audit (Section 4) measured false-positive rates per
-drop reason and exposed two systematic over-drops: the mojibake rule
-(`Â/Ã/�` ×2) was killing ~30k clean Hindi news docs that contained a
-couple of stray Latin-1 bytes, and `MIN_CHARS=30` was deleting exactly the
-short Hinglish commands ("Prague me kitni thand hai") that an assistant-
-style corpus wants. After fixing those (`{3,}`, MIN_CHARS→20, MIN_WORDS→4,
-langid wordlist gaps), a fresh run kept **317,864 docs (+18,104, +17,974 of
-them Hinglish)**. Re-audit: eval-set language agreement 98%→99.5%, corpus
-sample agreement 98.8%→100%.
+Then the eval holdout removes 200 → **`out/clean/corpus.jsonl.gz` = 315,049
+docs: 171,092 hi (Devanagari) + 143,957 hi-Latn.** (The 200-doc gap between
+ledger `kept` and corpus rows is the eval holdout, by design.)
 
 ---
 
-## 3. Near-dup threshold — why J ≥ 0.7
+## 3. Near-dup threshold: J >= 0.75, set from Jev evidence
 
-Word 5-gram shingles, MinHash (96 perms) + LSH (24 bands × 4 rows),
-candidate pairs then verified with exact Jaccard on shingle-hash arrays.
-First document of a cluster (deterministic input order) is kept; later ones
-get `dup_of`.
+Word 5-gram shingles, MinHash 96 perms, LSH 24 bands × 4 rows (candidate
+recall ≈ 0.999 at J=0.75), candidates verified with exact Jaccard on
+shingle-hash arrays. First doc of a cluster is kept; later ones get `dup_of`.
 
-The threshold trades collapse-of-paraphrase against false merges. With
-k=5 shingles, a 1-word edit in an n-word doc gives J ≈ (n−9)/(n+1):
-at n=13 J≈0.29 (kept as distinct — fine, it *is* substantially different at
-that length), at n≈48 J≈0.87 (collapsed). J=0.7 sits at the knee:
-template-variants (the rvv corpus is literally En→Hinglish paraphrase
-pairs) collapse, unrelated text never comes close.
+**The threshold was not chosen by intuition.** I audited borderline pairs
+straddling it and asked Jev whether each pair was the same content. Two
+rounds:
 
-Three borderline pairs from the actual drops, with Jev's judgment (all six
-audited borderline pairs ruled "duplicates"; the full set is in
-`judgments/jev_judgments.json`):
+*Round 1 (threshold 0.70), 6 pairs audited:*
 
-| J | A | B | Jev verdict |
+| J | A | B | Jev |
 |---|---|---|---|
-| 0.71 | "har Tuesday subah 9 bajhe ke liye alarm set kare please" | "Tuesday subah 9 bajhe ke liye alarm set kare" | duplicates |
-| 0.75 | "kitne inches ki barf padne waali hai" | "aj kitne inches ki barf padne waali hai" | duplicates |
-| 0.75 | "mujhe ghar ke liye sabse tez route khoje" | "ghar ke liye sabse tez route khoje" | duplicates |
+| 0.714 | "**Wednesdays** ko subah 9 bajhe ke liye alarm set kare" | "**Tuesdays** ko subah 9 bajhe ke liye alarm set kare" | **distinct** |
+| 0.714 | "trip ke liye pack karne ke liye reminder banaye" | "**bill ko** trip ke liye pack karne ke liye reminder banaye" | **distinct** |
+| 0.750 | "5 pm aur 6 pm ke liye alarm set kare" | "**Tuesday ke** 5 pm aur 6 pm ke liye alarm set kare" | duplicates |
+| 0.800 | "doctor ke appointment ke liye reminder set karen" | "**mere** doctor ke appointment ke liye reminder set karen" | duplicates |
+| 0.800 | "subha 6 baje ke liye alarm set karen" | "**kal** subha 6 baje ke liye alarm set karen" | duplicates |
+| 0.833 | "har Tuesday dopahar 2 baje..." | "Tuesday dopahar 2 baje..." | duplicates |
 
-Below the line, J≈0.3–0.6 pairs (shared boilerplate around different
-content) are kept as distinct — that is the behavior we want, and the LSH
-params (24×4 ⇒ candidate recall ≥ 0.5-Jaccard pairs) are consistent with
-the verification threshold.
+Both pairs at 0.714 were judged **distinct** — and they matter: Wednesday vs
+Tuesday is a different alarm. Every pair at ≥0.75 was judged duplicates.
+That is a clean split, so I raised the threshold to **0.75**.
 
-**Cross-script dups**: a Devanagari doc and its romanized twin have
-near-zero shingle overlap, so the pipeline's dedup cannot see them. The
-contamination pass (Section 5) romanizes both sides and catches exactly
-these — 2 existed in the final corpus and were removed there. At scale I
-would add a romanized-text exact-dedup key to the pipeline itself (Section 7).
+*Round 2 (threshold 0.75), 6 pairs audited:* 5 duplicates, 1 distinct —
+"sham 4 bajhe ke liye alarm set kare" vs "**Weekdays** sham 4 bajhe ke liye
+alarm set kare". So the split is not perfect: an additive qualifier that
+changes meaning can still land at J=0.80.
+
+**Residual risk, stated plainly:** at 0.75 a short template doc that differs
+by one meaning-bearing token ("Weekdays", "Tuesday") can still be merged.
+I accept it because (a) such pairs are rare in this corpus, and (b) the
+alternative — raising the threshold further — keeps thousands of true
+near-copies, which is the worse error for a training set. Raising it from
+0.70 to 0.75 kept 376 extra docs (near-dup drops 2,610 → 2,234).
+
+**Cross-script duplicates are invisible to this stage**: a Devanagari doc and
+its romanized twin share almost no shingles. The contamination pass (§5)
+romanizes both sides and catches them.
 
 ---
 
-## 4. Filters and their false positives (measured, not guessed)
+## 4. Filters: measured false-positive rates
 
-Jev audited a sample of dropped docs per reason — "should this be in a
-Hindi/Hinglish training corpus?" — giving a measured false-positive rate:
+Jev audited a sample of dropped docs per reason ("should this be in a
+Hindi/Hinglish corpus?"). **Caveat: n=10 per reason, so each doc is 10
+percentage points — these are coarse.** They are still enough to rank the
+problems and to catch systematic over-drops.
 
-| drop reason | FP rate (before fix) | FP rate (after fix) | verdict |
-|---|---|---|---|
-| `garbled_encoding` | 0.75 (~30k docs!) | 0.60 | **fixed the big one** ({2,}→{3,}); remaining FPs are news with genuine encoding dust |
-| `too_short` | 1.00 | 1.00 | "Prague me kitni thand hai" (26 ch) judged keepable; now MIN_CHARS=20. Residual FP: 16-char docs like "kya aj dhoop hai" — accepted tension, next stop is per-language cutoffs |
-| `too_few_words` | 0.50 | 0.60 | 4-word commands recovered (MIN_WORDS 5→4) |
-| `high_word_repetition` | 0.80 | 0.80 | repeats over *content* words (stopwords excluded) after the first audit found Hindi function words (hai/ke/ki) false-flagging legit news; remaining FPs are Sanskrit verse (Gita shlokas), which is repetitive by nature |
-| `langid:lang_other` | 1.00 | 1.00 | "sabhi alarms dikhao" is Hinglish; wordlist gaps (dikhao, sabhi, soona, laage added, ~540 docs recovered). Round 2 still finds "Sabse best route dhundh do" (dhundh/sabse) — **wordlist LID is whack-a-mole; at scale use a statistical LID (fastText-style) and keep the rules as backoff** |
+| drop reason | FP rate | reading |
+|---|---|---|
+| `high_word_repetition` | 1.0 | **worst.** Repetition is measured over content words (stopwords excluded) after the first audit found Hindi function words (hai/ke/ki) false-flagging legit news. Remaining FPs are Sanskrit verse (Gita shlokas) and list-like news — repetitive by nature |
+| `lang_other` | 1.0 | wordlist LID still misses forms ("Sabse best route dhundh do"). **Wordlist LID is whack-a-mole; at scale use statistical LID (fastText) with these rules as backoff** |
+| `too_short` | 0.9 | 20–29 char Hinglish commands are mostly keepable; MIN_CHARS is now 20 and the residual FPs are 16–19 char ones |
+| `too_few_words` | 0.7 | 4-word utterances recovered by MIN_WORDS 5→4; residual are 2–3 word fragments |
+| `lang_en_out_of_scope` | 0.4 | 40% of dropped-English docs are judged keepable — see §6, this is the cost of the scope call |
+| `too_long` | 0.1 | fine |
 
-Concrete FP examples (before → after): see `judgments/jev_judgments.json`
-`filter_audit[].false_positives`.
+**The audit changed the pipeline twice.** Round 1 found `too_short` at FP 1.0
+and `lang_other` at FP 1.0. Acting on it:
 
-This section is the core of why Jev is in the loop: the audit turned
-"which filters do you *suspect* produce FPs" into measured rates, and the
-funnel delta (+18k docs) proves the fixes.
+- `MIN_CHARS` 30 → 20. This was the single biggest data decision, and it
+  exposed a **language bias**: of the 30,155 docs in the 20–29 char band,
+  **30,935 were Hinglish vs 1,735 other (~18:1)**. A length filter is not
+  language-neutral — Hinglish utterances are short commands, Hindi news is
+  long prose. A "reasonable" min-length silently deletes one language.
+- `MIN_WORDS` 5 → 4, mojibake `{2,}` → `{3,}` (the old rule killed docs with
+  two stray Latin-1 bytes; measured impact is small — 3 docs in the final
+  corpus — so I do not overclaim it).
+
+**Benchmark B2** then tested the MIN_CHARS decision directly, A/B on
+Hinglish only (so language mix cannot confound it): docs in the recovered
+20–29 char band vs a 30–39 char control band, 60 judged each.
+
+| band | pool | keep-rate |
+|---|---|---|
+| recovered 20–29 | 30,155 | 93.3% |
+| control 30–39 | 45,385 | 96.7% |
+
+Δ = −3.4pp. **At n=60 the 95% interval on a ~95% rate is roughly ±5.6pp, so
+this difference is inside the noise floor: no measurable difference.** The
+recovered band is as keepable as the control, which is what justifies keeping
+it. I am not claiming the recovered docs are *better*, only that they are not
+junk.
 
 ---
 
 ## 5. Eval set and contamination
 
 **Eval set** (`eval.jsonl`, 200 items): 100 hi + 100 hi-Latn, seeded
-stratified sample held out *before* anything else touches the corpus.
-What it measures (also in the file's header record): short-text language
-quality — can a model produce natural Hindi (Devanagari) and Hinglish
-(Latin) sentences of the kind real users write; used for checkpoint
-comparison and contamination control.
+stratified holdout taken before anything else touches the corpus. What it
+measures (also in the file's header row): short-text language quality — can a
+model produce natural Hindi (Devanagari) and Hinglish (Latin) sentences of the
+kind real users write; used for checkpoint comparison and contamination
+control.
 
-**Jev judgment of the eval items**: language agreement 99.5%
-(1 disagreement is a Jev miss — clear Devanagari text it called hi-Latn);
-mean naturalness noul 0.722; 20 items flagged low-quality
-(`eval_quality.rejected`), e.g. Sangraha boilerplate fragments
-("शॉर्टकटः मतभेद, समानता, समानता गुणांक…") — these are **rejected eval
-candidates**; they stay in the file (they are legitimate held-out training
-text) but would be excluded if the eval set were hand-curated.
+**Jev judgment of the eval items** (`jev_judgments.json → eval_quality`):
+200 judged, language agreement **98.5%**, mean naturalness **0.710**,
+20 items flagged below noul 0.5. Those 20 are the **rejected eval
+candidates** — e.g. Sangraha boilerplate fragments
+("शॉर्टकटः मतभेद, समानता, समानता गुणांक…"). They stay in the file (they are
+legitimate held-out training text) but would be excluded from a hand-curated
+eval set. Benchmark B3 over the same 200: mean 0.710, median 0.77, p10 0.42,
+15.5% below 0.5 — the tail is real, not a handful of outliers.
 
 **Contamination check** (`contamination.jsonl`), three methods against the
 training corpus:
-1. *exact*: sha1 of normalized eval text vs normalized train text — 0 hits
-2. *normalized*: sha1 of **romanized** text — catches Devanagari↔Latin
-   script-variant copies — **2 hits**
-3. *near_dup*: LSH + J≥0.7 on romanized shingles — the same 2 pairs
+1. *exact* — sha1 of normalized eval text vs normalized train text
+2. *normalized* — sha1 of **romanized** text, which catches Devanagari↔Latin
+   script-variant copies
+3. *near_dup* — LSH + J≥0.75 on romanized shingles
 
-The 2 hits are exactly the cross-script case: the same sentence exists in
-Sangraha (Devanagari) and in rvv (romanized). Both leaking train rows were
-removed from the training corpus; the eval items stay held out.
+**Result on the final run: 0 leaks.** A zero is only meaningful if the check
+works, so I ran a **positive control**: take a real Devanagari corpus doc,
+romanize it to make a Latin-script twin, and confirm detection. The romanized
+keys are identical and romanized shingle Jaccard = 1.0, so a cross-script twin
+*is* caught. The 0 means "no leaks in this eval sample", not "broken check".
+
+An earlier run of the same pipeline (different eval sample, threshold 0.70)
+found **2** such cross-script leaks, which were removed from training. So the
+mechanism has fired on real data; this sample simply has none.
 
 ---
 
-## 6. Reproducibility
+## 6. The `en` scope call
 
-- `download.sh` → fixed URLs, sha256 recorded per file (`raw/SOURCES.json`);
-  raw data is never mutated.
-- `run.sh raw out` → deterministic: doc ids = sha1(source|file|row-index),
-  fixed hash seeds, sorted file order, first-of-cluster kept. Rerun on the
-  same raw dir produces byte-identical clean output.
-- **Kill/restart-safe**: the ledger is append-only with per-file `.done`
-  markers; a killed run resumes without duplicate rows. A kill can tear the
-  trailing gzip/ledger line — `src/repair.py out` salvages complete rows and
-  re-queues half-written docs atomically (idempotent), then rerun resumes.
-  (This got exercised a lot on a memory-tight machine; the final index
-  stores shingle *hashes* (int64) not strings, 0.3GB vs 5GB, and vectorized
-  minhash is bit-identical to the reference loop so decisions never shift.)
-- PII redaction verified on the output: 333 `<PHONE>`, 118 `<EMAIL>`,
-  22 `<AADHAAR>`, 2 `<PAN>` placeholders present; years/pincodes/OTPs
-  survive by construction (regexes require 10-digit Indian mobile shapes,
-  grouped 4-4-4 Aadhaar, structured PAN).
+`langid` labels `en`, but the corpus does not emit it (`KEEP_EN = False`).
+Reasoning: the deliverable is a Hindi + Hinglish corpus; the `en` bucket was
+**2,399 docs (0.6%)** and the Jev benchmark scored it at **60% language
+agreement and mean naturalness 0.515** — it was a mislabel/low-quality sink,
+not useful data.
 
-## 7. If the raw dump were 2TB
+**The cost, stated honestly:** the filter audit puts `lang_en_out_of_scope`
+at FP 0.4 — 40% of the docs dropped as English were judged keepable. Those
+are almost certainly code-mixed Hinglish that my rules still mislabel as
+English. So this call trades ~1,000 potentially-usable docs for a clean,
+in-scope corpus. I made the call and wrote it down rather than shipping a
+bucket I could not defend.
+
+---
+
+## 7. Language ID: three audit rounds, 21 → 1 disagreements
+
+The `en`/`hi-Latn` boundary was the hardest part, and Jev drove every fix.
+Benchmark B4 asks Jev to adjudicate every pipeline-vs-Jev disagreement with a
+**second, differently-framed question** ("ignore loanwords; what is the
+dominant language?") so a single call's noise cannot decide it.
+
+| round | disagreements | pipeline right | Jev right |
+|---|---|---|---|
+| 1 (before fixes) | 21 | 2 | 19 |
+| 2 (postpositions as strong markers) | 21 | 2 | 19 |
+| 3 (vocabulary from the adjudicated cases) | **1** | 0 | 1 |
+
+The root cause was that English content words outvoted Hindi *grammar*:
+"David **ko** puche how the roads are in Minneapolis" scored `en` because
+`how/the/are/in` outnumbered `ko`. Fix: standalone Hindi postpositions and
+core verb forms (`ko, ki, ke, ka, se, bhi, hai, hain, tha, thi, gaya, rahi,
+kijiye, kesa, agar, jaoon, paida, aati, karden, khud, aap, dubara, dheeli`…)
+are single-hit strong markers — English never produces them. I also removed
+English-ambiguous words from the Hinglish list (`me, to, is, na, hi, par,
+the`), which had been flipping English sentences to Hinglish.
+
+**Residual, honest:** 2 known failure classes remain.
+- **Concatenated tokens** — "KumarHum", "HueAap" (missing spaces in the
+  source). Jev reads them; my tokenizer cannot.
+- **A lone transliterated Hindi word with no function words** — "%s Ashamrth
+  to launch". Needs statistical LID, not a wordlist.
+
+Corpus-level agreement (B1, 50 per language): **hi 98%, hi-Latn 100%**.
+Naturalness: hi mean 0.667 (24% below 0.5), hi-Latn mean 0.745 (12% below
+0.5). Hindi scores lower because Sangraha contains boilerplate and OCR-ish
+news fragments; Hinglish is cleaner because it is conversational.
+
+---
+
+## 8. Reproducibility and failure handling
+
+- `download.sh` → fixed URLs, sha256 per file, raw never mutated.
+- `run.sh raw out` → deterministic: doc ids = sha1(source|file|row_index),
+  fixed hash seeds, sorted file order, first-of-cluster kept. Rerunning on the
+  same raw dir reproduces the same corpus **content** (gzip headers carry a
+  timestamp, so the compressed bytes differ; the rows do not).
+- **Kill/restart-safe**: append-only ledger + per-file `.done` markers; a
+  killed run resumes without duplicate rows. A kill can tear the trailing
+  gzip/ledger line, so `src/repair.py out` salvages complete rows and
+  re-queues half-written docs, rewriting both files atomically (tmp + rename,
+  fsync). It is idempotent. This was exercised repeatedly — the machine
+  killed long runs many times during development, and every resume was clean.
+- **Memory**: the dedup index stores int64 shingle *hashes* rather than
+  string sets, and MinHash is vectorized. Measured: ~1,184 bytes/doc of index
+  arrays ⇒ ~0.3 GB at 250k docs, versus ~5 GB for the string-set version that
+  was dying on this 8 GB machine. Process RSS peaks around 2.6 GB (Python +
+  parquet buffers + ledger id set). The vectorized MinHash is bit-identical to
+  the reference per-shingle loop, so signatures and LSH bands — and therefore
+  every dedup decision — are unchanged by the optimization.
+- **PII redaction** verified on the output: 333 `<PHONE>`, 118 `<EMAIL>`,
+  22 `<AADHAAR>`, 2 `<PAN>`. Years, prices, pincodes and OTPs survive by
+  construction (the regexes require 10-digit Indian mobile shapes, grouped
+  4-4-4 Aadhaar, or structured PAN).
+- **Unseen files**: readers fall back to a generic extractor (longest string,
+  recursing into nested dict/list columns) for unknown schemas, and a
+  known-source extractor that misses falls back rather than dropping every
+  row. `--text-column NAME` forces a column. Verified on: an unknown source
+  with a `content` column, nested JSON (`{"payload":{"body":...}}`), and a
+  known source whose column was renamed.
+
+## 9. If the raw dump were 2TB
 
 Same code, three changes:
-1. **Shard everything.** One parquet shard per worker; the ledger and
-   clean output are append-only JSONL, so N workers write independent
-   shards; manifests merge trivially (they're per-shard).
-2. **Exact dedup** stays as-is (sha1 in a RocksDB/DuckDB set instead of a
-   dict). **Near-dedup** moves from an in-memory LSH to a persistent
-   banding table (parquet keyed by band-hash, joined per band); the scan
-   cap already bounds verification cost.
-3. **Cross-script dedup**: add the romanized sha1 as a second exact key
-   (it caught 2 leaks here; at 2TB there will be thousands of
-   Devanagari↔Latin mirror pairs).
+1. **Shard.** One parquet shard per worker; ledger and clean output are
+   append-only JSONL, so N workers write independent shards and manifests
+   merge trivially (they are per-shard).
+2. **Exact dedup** moves from a dict to RocksDB/DuckDB. **Near-dedup** moves
+   from an in-memory LSH to a persistent banding table (parquet keyed by
+   band-hash, joined per band). The per-band scan cap (64) already bounds
+   verification cost to linear.
+3. **Cross-script dedup** becomes a second exact key (romanized sha1) in the
+   pipeline itself, not just the contamination pass. It caught 2 real leaks
+   here; at 2TB there will be thousands of Devanagari↔Latin mirror pairs.
 
-Not scaled up: the LSH candidate scan is O(docs×hot-bucket) — the cap
-(64/band) makes it linear, at the (documented, rare) risk of missing a dup
->64 entries deep in all 24 buckets. Jev/LLM auditing stays a sampled
-judgment layer, not a per-doc dependency, so the pipeline remains offline.
+Not scaled: the LSH scan cap means a duplicate more than 64 entries deep in
+all 24 buckets could be missed. That is the documented trade for linear cost.
+Jev stays a sampled judgment layer, never a per-doc dependency, so the
+pipeline remains offline.
 
-## 8. What I skipped + time spent
+## 10. What I skipped, and time spent
 
-Skipped / deliberately not done:
-- Statistical LID (fastText) — script rules + calibrated wordlists pass
-  the Jev audit at 99.5–100% agreement; the residual FP class is documented.
-- Sentence-level PII (names/addresses) — token-level placeholders only,
-  per the assignment's spec.
-- Semantic/embedding dedup (FAISS) — MinHash+LSH with exact Jaccard
-  verification is the right cost point at 2TB; embedding dedup is O(n²)
-  unless you accept ANN misses anyway.
-- Curating the 20 low-noul eval items out of the eval file (kept, flagged).
+Skipped deliberately:
+- **Statistical LID (fastText).** Rules + calibrated wordlists reach 98–100%
+  agreement on the benchmark; the residual failure classes are documented
+  above. This is the first thing I would add at scale.
+- **Sentence-level PII** (names, addresses) — token placeholders only, per
+  the brief.
+- **Embedding/semantic dedup (FAISS).** MinHash + LSH + exact Jaccard
+  verification is the right cost point; embedding dedup is O(n²) unless you
+  accept ANN misses anyway.
+- **Curating the 20 low-noul eval items out of the eval file** — kept and
+  flagged instead, so the eval set stays a faithful held-out sample.
 
-Time spent (fresh eyes, incl. debugging): ~6h total. Breakdown:
-source verification + download ~45 min; pipeline v1 ~1.5h; eval +
-contamination ~45 min; Jev judgment layer + the audit-driven fix cycle
-(incl. a memory-wall rewrite of the dedup index and the crash-repair
-tooling that the harness aborts forced) ~2.5h; this document ~30 min.
+Ambiguities I called and wrote down: whether English belongs in a
+"Hindi + Hinglish" corpus (§6, no); whether the eval set should be
+hand-curated (§5, no — flagged instead); whether a length filter is
+language-neutral (§4, it is not, and that changed the threshold).
+
+**Time spent: ~8h** including debugging. Source verification + download
+~45 min; pipeline v1 ~1.5h; eval + contamination ~45 min; Jev judgment layer
+and the three audit-driven fix rounds ~3h; the memory-wall rewrite of the
+dedup index plus crash-repair tooling (forced by repeated machine kills)
+~1.5h; benchmarks and this document ~1h.

@@ -1,8 +1,8 @@
 {
-  "mode": "jev_calls",
+  "mode": "offline_replay",
   "eval_quality": {
     "n": 200,
-    "lang_agree": 199,
+    "lang_agree": 197,
     "rejected": [
       {
         "eval_id": "0feccfc2a2526a36",
@@ -23,169 +23,176 @@
         "text": "इसके सिवा को बकीड बनते है, सो कुछ दूसरॉक दुख दूर बरन पैसा कमानेके सिए बह पैसा कमानेका एक रास्ता है इस स्वाटंटा बडा ही है मैं जानता हूँ कि जब टटे होते हैं तो बुध"
       },
       {
-        "eval_id": "88846c48f5864964",
-        "issue": "unnatural",
-        "noul": 0.36,
-        "text": "आसुस जेनबुक 3 का लैपटॉप का वजन 0.907 ग्राम है और इसकी थिकनेस 11.9mm है. आसुस ने बाजार में अपना एक नया लैपटॉप जेनबुक 3 पेश किया है. यह नया लैपटॉप मैकबुक एयर से प"
-      },
-      {
-        "eval_id": "498156ee3cb929c3",
-        "issue": "unnatural",
-        "noul": 0.46,
-        "text": "Copa America Final: दुनिया के स्टार फुटबॉल स्ट्राइकर लियोनल मेसी की टीम अर्जेंटीना ने 28 साल बाद कोपा अमेरिका 2021 का खिताब जीत लिया है Copa America Final: दुनि"
-      },
-      {
-        "eval_id": "d285611fdbd7dd5a",
-        "issue": "unnatural",
-        "noul": 0.43,
-        "text": "'अस्मिता' है कौटिल्य एक महान् ऋषि हैं, उनमें क्रोध, क्रूरता या 'निष्ठुरता नहीं; प्रत्युत शान्ति, दया तथा प्रचण्डना है उनका स्वार्थ यदि कोई है तो यही कि शूद्र धन"
-      },
-      {
-        "eval_id": "d3eb189df01b26c7",
+        "eval_id": "5a7d376cb7779679",
         "issue": "unnatural",
         "noul": 0.49,
-        "text": "Benefits Of Garlic : आयुर्वेद में लहसुन को औषधीय गुणों का खजाना बताया गया है लहसुन में कैल्शियम, कापर, पोटेशियम, फॉस्फोरस, आयरन और विटामिन बी आदि पोषक तत्व भरपू"
+        "text": "Morbi Tragedy: गुजरात के मोरबी में रविवार शाम नदी में गिरे करीब 140 साल पुराने पुल का नवीनीकरण करीब 2 करोड रुपये की लागत से किया गया था गुजरात नए वर्ष के मौके प"
       },
       {
-        "eval_id": "f68a71fd109fc6e2",
-        "issue": "unnatural",
-        "noul": 0.31,
-        "text": "संयुक्त राज्य अमेरिका, यूनाइटेड किंगडम, फ्रांस, जर्मनी, कनाडा, इटली और यूरोपीय संघ कर सकते हैं यूरोप और उत्तरी अमेरिका के शीर्ष राजनयिक दुनिया के सबसे दुरूह संक"
-      },
-      {
-        "eval_id": "5452da002e500b8e",
-        "issue": "unnatural",
-        "noul": 0.4,
-        "text": "त्रयोदश शिलालेख शाहबाजगढी लिखता है\" ऐसा कोई जनपद नहीं है जहाँ ये वर्ण ( जातियाँ ) न पाई जाती हों जैसे ब्राह्मण, श्रमण, साधु सिवाय यवन जनपद के ऐसा कोई जनपद नहीं "
-      },
-      {
-        "eval_id": "9c8b231f3697ca95",
+        "eval_id": "5f505eece0a5e363",
         "issue": "unnatural",
         "noul": 0.17,
-        "text": "शॉर्टकटः मतभेद, समानता, समानता गुणांक, संदर्भ बीमा (इंश्योरेंस) उस साधन को कहते हैं जिसके द्वारा कुछ शुल्क (जिसे प्रीमियम कहते हैं) देकर हानि का जोखिम दूसरे पक्"
+        "text": "माते हैं तब तृतीपाद सानुवीचीको छोडकर मसानुवीचीमें संक्रमण करता है फिर इस अब के यहाँ स्थित रहने हुए मययात और द्वितोयात दोनों संचरण करते हुए अंतको पहुँच जाते हैं "
       },
       {
-        "eval_id": "019182978080aa24",
+        "eval_id": "4210bac18e8ed2ff",
         "issue": "unnatural",
-        "noul": 0.23,
-        "text": "Radical उम्र परिवर्तनवादी, इंगलैण्ड के उदार दल ( Liberal party ) के अति प्रगतिशील पक्ष का सदस्य उमसुधारवादी दल (Radical Party) की स्थापना ईसवी सन् १८१६ में हुई "
+        "noul": 0.26,
+        "text": "RRC WR ALP and Technician (Grade III) Recruitment 2019: रेलवे नौकरी की तैयारी कर रहे युवाओं के लिए खुशखबरी है Railway Recruitment Control Board (RRC) ने पश्चिम "
       },
       {
-        "eval_id": "928fd0e119c4a4b9",
+        "eval_id": "3cf70324af4b7cf5",
+        "issue": "unnatural",
+        "noul": 0.27,
+        "text": "एंटाल्याकार्ट का उपयोग करने वाले छात्रों के लिए वीजा प्रक्रियाएँ शुरू हो गई हैं छात्र फिलिंग सेंटरों पर अपने रियायती कार्ड लोड करके अपनी वीजा प्रक्रिया पूरी कर "
+      },
+      {
+        "eval_id": "501410b964b72a76",
+        "issue": "unnatural",
+        "noul": 0.12,
+        "text": "अप्रस्तुतयोजना के द्वारा ही काम अपने काव्य की परिणति करने में समर्थ हो सकता है काव्य का अन्तरंग विवेन मी के द्वारा की सम्भव है योजना के बनाव में सकाराक एवं ध्वन"
+      },
+      {
+        "eval_id": "ac55fef443bd3a65",
+        "issue": "unnatural",
+        "noul": 0.18,
+        "text": "यदि एफिलिएट मार्केटिंग लव इन इन्फ्लूएंसर, तो उनके अनुयायी होंगेहमने अपने सहयोगी विपणन कार्यक्रमों में शीर्ष सहयोगियों को आकर्षित करने के तरीकों पर ईकॉमर्स पेशेव"
+      },
+      {
+        "eval_id": "c800f82870be6fde",
         "issue": "lang_mismatch",
         "labeled": "hi",
-        "jev": "other",
+        "jev": "hi-Latn",
         "p": {
-          "hi": 0.23,
-          "hi-Latn": 0.01,
+          "hi": 0.49,
+          "hi-Latn": 0.5,
           "en": 0.0,
-          "other": 0.76
+          "other": 0.01
         },
-        "text": "ऐतिहासिक रूप से, ऐसा इसलिए हुआ कि सोची हमेशामनोरंजन के लिए सबसे लोकप्रिय क्षेत्रों में से एक माना जाता है आज यह मुख्य रूसी सहारा हमारे देश की दक्षिणी राजधानी मा"
+        "text": "जींद हरियाणा कर्मचारी चयन आयोग की भर्तियों में फर्जी अनुभव प्रमाण पत्र प्रस्तुत किए जाने पर शहर थाना नरवाना पुलिस ने नरवाना की दो फर्मों के खिलाफ धोखाधडी फर्जी "
       },
       {
-        "eval_id": "928fd0e119c4a4b9",
+        "eval_id": "94e8e3677e3b493c",
         "issue": "unnatural",
-        "noul": 0.22,
-        "text": "ऐतिहासिक रूप से, ऐसा इसलिए हुआ कि सोची हमेशामनोरंजन के लिए सबसे लोकप्रिय क्षेत्रों में से एक माना जाता है आज यह मुख्य रूसी सहारा हमारे देश की दक्षिणी राजधानी मा"
+        "noul": 0.23,
+        "text": "भागीरत (Bhagirat) धनु राशि का स्वामी ग्रह बृहस्पति को माना जाता है धनु राशि के आराध्य देव दत्तोत्रय होते हैं इस राशि के भागीरत नाम के लडके जांघों और हृदय सम्बन्"
       },
       {
-        "eval_id": "a4915a5c3cceba98",
+        "eval_id": "f4943ce6236d81c5",
         "issue": "unnatural",
-        "noul": 0.3,
-        "text": "Modi Cabinet Expansion: क्या आपको पता है कि आखिर केंद्रीय मंत्री, राज्य मंत्री, राज्य मंत्री स्वतंत्र प्रभार में क्या अंतर होता है? अगर नहीं तो, चलिए हम आपको बत"
+        "noul": 0.46,
+        "text": "अभिनेत्री वाणी कपूर आने वाली फिल्म शमशेरा में रॉकस्टार रणबीर कपूर के अपोजिट काम करती नजर आ सकती हैं रणबीर कपूर, यशराज के बैनर तले बन रही फिल्म शमशेरा में काम कर"
       },
       {
-        "eval_id": "b9f6cbf6e1dd18ba",
+        "eval_id": "a3867043237c83a2",
         "issue": "unnatural",
-        "noul": 0.42,
-        "text": "Teddy Day 2023: फरवरी का महीना हर कपल के लिए बहुत खास होता है इस महीने में आने वाले वैलेंटाइन वीक का इंतजार प्यार करने वाले जोडों को पूरे साल रहता है Teddy Day:"
+        "noul": 0.23,
+        "text": "विवाद और विवाद - ग्रेम स्मिथ जहां भी जाते हैं, विवाद उनसे पहले पहुंच जाता हैं या यूं कहे कि विवाद के साथ उनके चोली दामन का साथ है काफी कम उम्र - २२ वर्ष में, उन"
       },
       {
-        "eval_id": "e922cfe1a653b0bc",
+        "eval_id": "549194d0c9884c68",
+        "issue": "unnatural",
+        "noul": 0.11,
+        "text": "Sudan Crisis: प्रधानमंत्री नरेंद्र मोदी दक्षिण अफ्रीकी देश सूडान के हालातों को देखते हुए आज हाई लेवल मीटिंग करेंगे सूडान में फंसे भारतीयों के सुरक्षा को लेकर पी"
+      },
+      {
+        "eval_id": "40f5210559929c98",
         "issue": "unnatural",
         "noul": 0.45,
-        "text": "अध्याय १० \"ब्रम्ह्म वैवर्त पुराण का महत्त्व \" ब्रह्मवैवर्त पुराण का महत्त्व विभिन्न सामाजिक परिवेशों में पाया जाता है उनमें सर्वाधिक महत्त्वपूर्ण वर्णव्यवस्था, "
+        "text": "Shraddha Walkar Murder: डेटिंग ऐप्स का सबसे ज्यादा इस्तेमाल रोमांटिक रिश्ते तलाशने के लिए किया जाता है इसमें यूजर एक प्रोफाइल बनाता है और अपनी फोटो अटैच करता है"
       },
       {
-        "eval_id": "d469a5d96ecc770f",
+        "eval_id": "76f6cc6b5db2e296",
         "issue": "unnatural",
-        "noul": 0.42,
-        "text": "इंडिया में इलेक्ट्रिक कारों ने जब से स्थान बना लिया है, तब से इस सेगमेंट की सभी कारों की अच्छी खासी बिक्री देखने के लिए मिल रही है वहीं, देश में इलेक्ट्रिक कारो"
+        "noul": 0.38,
+        "text": "भर्जयेच्छनैः गुर्वीयंमाषगर्भाख्यास्निग्धारुच्यावलप्रदा स्वाद्वी नेत्रहितोष्णाचपित्तरक्तविशोधनी तैलेनेत्राहितापकारक्तपित्तविषणी अर्थ- अब कचौडी बनानेकी विधि और गु"
       },
       {
-        "eval_id": "e336af5e32e2d6e9",
+        "eval_id": "36f7d492077288db",
         "issue": "unnatural",
-        "noul": 0.22,
-        "text": "देश की मुद्रास्फीति जनवरी 2023 में बढकर 6. 52 प्रतिशत हो गई, जो आरबीआई के सहनशील स्तर छह प्रतिशत से अधिक है 'कुंडली भाग्य' टेलीविजन पर सबसे लोकप्रिय शो में से ए"
+        "noul": 0.4,
+        "text": "वेदविद्येतिहासानामाख्यानपरिकल्पनम् V विनोदकरणं लोके नाट्यमेतद्भविष्यति ॥ १२३ ॥ अब अङ्गाद्यभिनय की दूसरी व्याख्या करते हुए कहते हैं कि अङ्ग शब्द से शाखा, नृत्त ए"
       },
       {
-        "eval_id": "5f7385260818a5c9",
+        "eval_id": "20457b4fd8069b98",
         "issue": "unnatural",
-        "noul": 0.48,
-        "text": "Wednesday ko 5 oclock aur seven oclock ko alarms create kare"
+        "noul": 0.12,
+        "text": "मेसर्ज कोलर रीलरर्स इंडस्ट्रियल को-ओपरेटिव सोसाईटी लिमिटिड, जिला- कोलर, कर्नाटक मेसर्ज सिधलाघट्टा तालुक सिल्क रीलरर्स एसोसिएशन, जिला - सिधलाघट्टा, कर्नाटक मेसर्"
       },
       {
-        "eval_id": "b91832c2e49253ef",
+        "eval_id": "49a7715ed1d78900",
+        "issue": "lang_mismatch",
+        "labeled": "hi",
+        "jev": "hi-Latn",
+        "p": {
+          "hi": 0.28,
+          "hi-Latn": 0.72,
+          "en": 0.0,
+          "other": 0.0
+        },
+        "text": "बोलेंगे बुलवाएंगे हंस के सब कह जाएंगे शो में फिर से आप सबका बहुत बहुत स्वागत है दोस्तों फिर से हाजिर हूँ मैं कुछ अटपटी-चटपटी अनकही अनसुनी बातों के साथ और नारीवा"
+      },
+      {
+        "eval_id": "bb95c5928e05546a",
         "issue": "unnatural",
-        "noul": 0.37,
-        "text": "Lynn ko message karo aur dekho ke she wants to run the 5k with the group from work"
+        "noul": 0.3,
+        "text": "अक्षत, संकल्प, सोचने की मुद्रा में कुछ गहरा ही चिंतन कर रहे हैं खेलने का मैदान ही नहीं बचा है \"रोबोट!\" सबने आश्चर्य से कहा या कह सकते हो, उनके भी बच्चों की बातच"
       }
     ],
-    "noul_sum": 144.33999999999997,
-    "lang_agreement": 0.995,
-    "mean_noul": 0.722
+    "noul_sum": 141.9000000000001,
+    "lang_agreement": 0.985,
+    "mean_noul": 0.71
   },
   "dedup_pairs": {
     "n": 6,
     "pairs": [
       {
-        "jaccard": 0.714,
+        "jaccard": 0.75,
         "jev": "duplicates",
-        "id": "be615f5c50c7503c",
-        "dup_of": "fb9555ba9aa79f98",
-        "a": "har Tuesday subah 9 bajhe ke liye alarm set kare please",
-        "b": "Tuesday subah 9 bajhe ke liye alarm set kare"
+        "id": "082a647e0793302c",
+        "dup_of": "b5794872dc319641",
+        "a": "ghar se work tak traffic kaisa hai",
+        "b": "abhi ghar se work tak traffic kaisa hai"
       },
       {
         "jaccard": 0.75,
         "jev": "duplicates",
-        "id": "d92e2199b961bd0e",
-        "dup_of": "8d724085dc025bfa",
-        "a": "kitne inches ki barf padne waali hai",
-        "b": "aj kitne inches ki barf padne waali hai"
+        "id": "56f878f0beed37f6",
+        "dup_of": "9a9fa5b8090f5663",
+        "a": "Aaj work ke raste me kitna traffic hai",
+        "b": "work ke raste me kitna traffic hai"
       },
       {
         "jaccard": 0.75,
         "jev": "duplicates",
-        "id": "2201dbbf757f9e23",
-        "dup_of": "45aec2cf199a7e72",
-        "a": "mujhe ghar ke liye sabse tez route khoje",
-        "b": "ghar ke liye sabse tez route khoje"
+        "id": "737a48a12a8b56f1",
+        "dup_of": "ed198d1fa816effd",
+        "a": "Wed 100 pm ke liye lunch meeting ka reminder set karen",
+        "b": "Wed 100 pm ke liye lunch meeting ka reminder set kare"
       },
       {
-        "jaccard": 0.796,
-        "jev": "duplicates",
-        "id": "f55e4d4edf3fd117",
-        "dup_of": "54ac8b8ecfd299a2",
-        "a": "।ग्राम क्रमांक :\n।ग्राम का नाम :\n।तहसील :\n।जनपद :\n।फसली वर्ष :\n।भाग :\n।प्रत्येक गाटे का क्षेत्रफल (हे.)\n।1 - ऐसी भूमि, जिसमें सरकार अथवा गाँवसभा या अन्य स्थानीय अधिकारिकी जिसे1950 ई. के उ. प्र. ज. वि.",
-        "b": "ग्राम क्रमांक : ग्राम का नाम : तहसील : जनपद : फसली वर्ष : भाग : प्रत्येक गाटे का क्षेत्रफल (हे.) 1 - ऐसी भूमि, जिसमें सरकार अथवा गाँवसभा या अन्य स्थानीय अधिकारिकी जिसे1950 ई. के उ. प्र. ज. वि.एवं भू. "
+        "jaccard": 0.8,
+        "jev": "distinct",
+        "id": "c840ad1fa576e14d",
+        "dup_of": "a9112ac43d490cb6",
+        "a": "sham 4 bajhe ke liye alarm set kare",
+        "b": "Weekdays sham 4 bajhe ke liye alarm set kare"
       },
       {
         "jaccard": 0.8,
         "jev": "duplicates",
-        "id": "e05d294cff45fca4",
-        "dup_of": "223bb24f83926658",
-        "a": "subah 7 bajhe ke liye alarm set kare",
-        "b": "kal subah 7 bajhe ke liye alarm set kare"
+        "id": "4ed2c59d278203c0",
+        "dup_of": "d6a52f6365213621",
+        "a": "traffic se bachne ke liye kab nikalna chahiye",
+        "b": "mujhe traffic se bachne ke liye kab nikalna chahiye"
       },
       {
-        "jaccard": 0.857,
+        "jaccard": 0.833,
         "jev": "duplicates",
-        "id": "989fff12af0868b6",
-        "dup_of": "2b3a8b670c168dbe",
-        "a": "aj raat 7 bajhe ke liye ek alarm set kare",
-        "b": "aj raat 7 bajhe ke liye ek alarm set kare please"
+        "id": "d7f1a1ea85ef6330",
+        "dup_of": "4a156ab0bd9df12b",
+        "a": "Mujhe Wednesday ko mere doctor ki appointment ke baare me ek din pehle yaad dilaayen",
+        "b": "mujhe Wednesday ko mere doctor ki appointment ke baare me ek din pehle yaad dilaayen"
       }
     ]
   },
@@ -194,33 +201,33 @@
       "stage": "filter",
       "reason": "too_short",
       "judged": 10,
-      "jev_agrees_drop": 0,
-      "false_positive_rate": 1.0,
+      "jev_agrees_drop": 1,
+      "false_positive_rate": 0.9,
       "false_positives": [
         {
-          "id": "f36e429c8e6dfb87",
+          "id": "6c472e4d76c554fb",
           "jev_says_keep": true,
-          "text": "kya aj dhoop hai"
+          "text": "timer ko start karo"
         },
         {
-          "id": "3fe6301456d7b78b",
-          "jev_says_keep": true,
-          "text": "temperature kya hai"
-        },
-        {
-          "id": "c75715319d3f904a",
-          "jev_says_keep": true,
-          "text": "Hey ko text karo"
-        },
-        {
-          "id": "7f3309f7544dd2ef",
+          "id": "e454685afe5922a5",
           "jev_says_keep": true,
           "text": "mausam kaisa hai"
         },
         {
-          "id": "fe1fa162ce4b4b8f",
+          "id": "a76ff523b493cde4",
           "jev_says_keep": true,
-          "text": "music bajao"
+          "text": "alarms display kare"
+        },
+        {
+          "id": "40b647d6732689ba",
+          "jev_says_keep": true,
+          "text": "timer ko start karo"
+        },
+        {
+          "id": "6a0807c5f3487926",
+          "jev_says_keep": true,
+          "text": "Wo amazing hai"
         }
       ]
     },
@@ -232,29 +239,58 @@
       "false_positive_rate": 1.0,
       "false_positives": [
         {
-          "id": "7cb76a67b19be8a8",
-          "jev_says": "hi-Latn",
-          "text": "Sabse best route dhundh do"
+          "id": "83042abe64645a57",
+          "jev_says": "en",
+          "text": "highway par traffic"
         },
         {
-          "id": "7c6077dd04074d01",
-          "jev_says": "hi-Latn",
-          "text": "however, is movie tho thoda drama hein"
+          "id": "91a66c684b017d5f",
+          "jev_says": "en",
+          "text": "Detroit me Sporting events"
         },
         {
-          "id": "644e1dd32537e24f",
+          "id": "743618380d687dd2",
           "jev_says": "hi-Latn",
-          "text": "Muje traffic updates bataiye"
+          "text": "agla song"
         },
         {
-          "id": "90a00cc1eb6cc73c",
-          "jev_says": "hi-Latn",
-          "text": "mere aas pas best wine tasting"
+          "id": "aca2fd5b8dacc345",
+          "jev_says": "en",
+          "text": "Countdown timer"
         },
         {
-          "id": "e0d6526b575cfe79",
-          "jev_says": "hi-Latn",
-          "text": "RT if you've enjoyed Farali Bafvadasabudana KhichdiahaShivratri"
+          "id": "4cee943b645702db",
+          "jev_says": "en",
+          "text": "Shush"
+        }
+      ]
+    },
+    {
+      "stage": "langid",
+      "reason": "lang_en_out_of_scope",
+      "judged": 10,
+      "jev_agrees_drop": 6,
+      "false_positive_rate": 0.4,
+      "false_positives": [
+        {
+          "id": "d19660b04c0f9c3f",
+          "jev_says_keep": true,
+          "text": "[ Admin NoteIn a plane on the way to Bombay after a few yearsI'm gonna be walking around aimlessly sometime in the next couple of days"
+        },
+        {
+          "id": "274608f3ebdd793b",
+          "jev_says_keep": true,
+          "text": "I do not like this song"
+        },
+        {
+          "id": "e0db7575bec1bbe0",
+          "jev_says_keep": true,
+          "text": "please sound track track bajaye to Pitch Perfect 2"
+        },
+        {
+          "id": "57e8351e94aba794",
+          "jev_says_keep": true,
+          "text": "Is mahine Raleigh me Festivals"
         }
       ]
     },
@@ -262,33 +298,33 @@
       "stage": "filter",
       "reason": "too_few_words",
       "judged": 10,
-      "jev_agrees_drop": 4,
-      "false_positive_rate": 0.6,
+      "jev_agrees_drop": 3,
+      "false_positive_rate": 0.7,
       "false_positives": [
         {
-          "id": "318def7b2ab2430c",
+          "id": "fb97772e4bcc52e8",
           "jev_says_keep": true,
-          "text": "mujhe mausam bataoplease"
+          "text": "interstate ki update"
         },
         {
-          "id": "cde1f8b4e0fe18e8",
+          "id": "c002331d26479268",
           "jev_says_keep": true,
-          "text": "mere favorites bajao"
+          "text": "mere messages dikhao"
         },
         {
-          "id": "0ff56ed1686b90ae",
+          "id": "23d7150abcaff2fd",
           "jev_says_keep": true,
-          "text": "Australia ka Forecast"
+          "text": "Bhaibye Gurgaon Hai."
         },
         {
-          "id": "c83bc1b26d863632",
+          "id": "75a78f6d1191c4e8",
           "jev_says_keep": true,
-          "text": "countdown shuru karo"
+          "text": "mujhe temperature bataye"
         },
         {
-          "id": "d3b6b193ae2ea1b1",
+          "id": "fe60fa6f6fc2b1cd",
           "jev_says_keep": true,
-          "text": "Roadtrip playlist bajao"
+          "text": "random playlist bajao"
         }
       ]
     },
@@ -296,33 +332,33 @@
       "stage": "filter",
       "reason": "high_word_repetition",
       "judged": 10,
-      "jev_agrees_drop": 2,
-      "false_positive_rate": 0.8,
+      "jev_agrees_drop": 0,
+      "false_positive_rate": 1.0,
       "false_positives": [
         {
-          "id": "444d9a384a34770a",
+          "id": "7dd14b96f54d6dbb",
           "jev_says_keep": true,
-          "text": "सर्वमेतदृतं मन्ये यन्मां वदसि केशव न हि ते भगवन्व्यक्तिं विदुर्देवा न दानवाः॥ \"अर्जुन ने कहाः आप भगवान्, परम-धाम, पवित्रतम परम सत्य हैं आप शाश्वत, दिव्य आदि पुर"
+          "text": "तो, नए विकलांग व्यक्ति या नए छात्र के पास कई, कई रूपों को इन विशेष मानचित्रों में खुद को फिट करना है; यहां तक कि किसी के भी बारे में उनसे बात करने से पहले, आप य"
         },
         {
-          "id": "796efa9b42bfdbfb",
+          "id": "005903945706c627",
           "jev_says_keep": true,
-          "text": "तात्त्विक नहीं हैं, पर इसका अर्थ यह नहीं है कि वह भावात्मक भी नहीं है भावात्मक होने के कारण आकाश कुसम की भाँति भान्ति पूर्णतया असत् नहीं है अतएव भ्रम के लिए अधि"
+          "text": "बैसाखी, जिसे वैसाखी के रूप में भी जाना जाता है, मुख्य रूप से एक सिख त्योहार है जो प्रत्येक वर्ष 13 या 14 अप्रैल को पडता है यह पंजाब में और देश के अन्य हिस्सों म"
         },
         {
-          "id": "962ae766900eaac6",
+          "id": "bdf12d611eb72d6e",
           "jev_says_keep": true,
-          "text": "छंद शब्द 'चद 'धातु से बना है जिसका अर्थ होता है - खुश करना हिंदी साहित्य के अनुसार अक्षर , अक्षरों की संख्या , मात्रा , गणना , यति , गति से संबंधित किसी विषय पर"
+          "text": "Redmi Note 10, Redmi Note 10 Pro और Redmi Note 10 Pro Max स्मार्टफोंस को इंडिया में आधिकारिक तौर पर लॉन्च कर दिया गया है हालाँकि Redmi Note 10 सीरीज को ग्लोबल ब"
         },
         {
-          "id": "8289128f7bece39c",
+          "id": "932e3d1409159734",
           "jev_says_keep": true,
-          "text": "(20) और धरती में निशानियाँ हैं विश्वास करने वालों के लिए ( 21 ) और स्वंय तुम्हारे अन्दर भी, क्या तुम देखते नहीं ( 22 ) और आकाश में तुम्हारी जीविका है और वह चीज "
+          "text": "है तब तक तो वह आत्मा कहलाता है, लेकिन शरीर से मुक्त होने पर आत्मा और परमात्मा मे किसी प्रकार की विषमता नही रहती जब तक शरीर के प्रति ममता है तब तक आत्मा परमात्मा"
         },
         {
-          "id": "0c3e99e020149a74",
+          "id": "031bdba869b54766",
           "jev_says_keep": true,
-          "text": "चर्चगेट मुंबई में पश्चिमी रेलवे में उपनगरीय ट्रेनों का अंतिम पडाव आप जब वहाँ पहुँचेंगे तो स्टेशन के अहाते से बाहर निकलने के लिए तीन तरफ के लिए तीन-चार रास्ते मि"
+          "text": "3.680 हे., निस्तार मद में 213.286 हे. की जानकारी दी गई थी (ख) जिला-खरगोन की तहसील - बडवाह अंतर्गत 09 वन ग्रामों के वर्ष 1948-49 के मिसल व मिसल का नक्शा हल्का पट"
         }
       ]
     },
@@ -330,111 +366,79 @@
       "stage": "filter",
       "reason": "too_long",
       "judged": 10,
-      "jev_agrees_drop": 7,
-      "false_positive_rate": 0.3,
+      "jev_agrees_drop": 9,
+      "false_positive_rate": 0.1,
       "false_positives": [
         {
-          "id": "0b4e4ebed9493853",
+          "id": "c97a47655d37d10f",
           "jev_says_keep": true,
-          "text": "स्वयं और व्यक्तियों को अक्सर समकालीन दर्शन में समानार्थक शब्द के रूप में उपयोग किया जाता है, और कभी-कभी पश्चिमी दर्शन के इतिहास में भी शास्त्रीय भारतीय दार्शनिक"
-        },
-        {
-          "id": "840c66b514330773",
-          "jev_says_keep": true,
-          "text": "उत्तर-काल / भाषा की परिभाषा / 'हरिऔध' सोलहवीं शताब्दी में हिन्दी साहित्य-क्षेत्र में तीन धाराएँ प्रबल वेग से बहती दृष्टिगत होती हैं पहली निर्गुणवाद सम्बन्धी,दूस"
-        },
-        {
-          "id": "f941c5f9add5ec5b",
-          "jev_says_keep": true,
-          "text": "बडे-बडे मीडिया हाउसों में गलतियों की लाइन लगी हुई है. जागरण समूह के वेब पोर्टल जागरण डॉट कॉम पर एक खबर छपी है इरोम शर्मिला फिर गिरफ्तार शीर्षक से. इस खबर में फो"
-        }
-      ]
-    },
-    {
-      "stage": "filter",
-      "reason": "garbled_encoding",
-      "judged": 5,
-      "jev_agrees_drop": 2,
-      "false_positive_rate": 0.6,
-      "false_positives": [
-        {
-          "id": "a7617768ea498c38",
-          "jev_says_keep": true,
-          "text": "विशेष पतिनिधि नई दिल्ली प्रधानमंत्री मनमोहन सिंह ने आज तीसरे कार्यकाल को स्वीकार करने का विकल्प खुला रखा लेकिन जल्द चुनाव की संभावना से इंकार किया और कहा कि सरक"
-        },
-        {
-          "id": "50416225ff4b989d",
-          "jev_says_keep": true,
-          "text": "बिलासपुर छत्तीसगढ में हाल ही हुए पंचायत चुनावों में नकली सिक्के और उपहार बांटने का मामला अब सामने आ गया है राज्य के बिलासपुर शहर से लगे हुए उसलापुर गांव की संतो"
-        },
-        {
-          "id": "48339663d3ba6c86",
-          "jev_says_keep": true,
-          "text": "नई दिल्ली, (भाषा) बीसीसीआई के पूर्व अध्यक्ष शशांक मनोहर ने 20 नवंबर को होने वाली वार्षिक आम बै\"क ः एजीएम ः स्थगित करने पर सवाल उ\"ाते हुए कहा कि यह इस क्रिकेट सं"
+          "text": "पत्र किसी भी व्यक्ति के जीवन-संघर्ष, मानसिक उथल-पुथल, मानसिकता, वैचारिक प्रतिबद्धता आदि उन सभी तत्त्वों के जीवन्त दस्तावेज होते हैं जो उसकी मानसिक संरचना को समझ"
         }
       ]
     }
   ],
   "corpus_quality": {
     "judged": 80,
-    "lang_agreement": 1.0,
-    "mean_noul": 0.686,
+    "lang_agreement": 0.963,
+    "mean_noul": 0.675,
     "flagged": [
       {
-        "id": "c66b0b9c75060c40",
-        "noul": 0.43,
-        "text": "गया वह लंबी बीमारी से जूझ रहे थे जिसके चलते उनका निधन हो गया को हासिल करने में मदद करने का श्रेय भी दिया था अपारशक्ति खुराना के प्रवक्ता ने एक बयान में कहा, हमे"
+        "id": "85a35774dbd65b0c",
+        "noul": 0.47,
+        "text": "प्र० ३ सू०२४/७] ऋग्वेदभाष्ये षष्ठं मण्डलम् और वही काम्य सुखों का दाता है (३) इन्द्र जीव (सत् च असत् च) अच्छे बुरे नाना कर्म करता है परमेश्वर ही काम्य फलों का दा"
       },
       {
-        "id": "e235e92c253e5794",
-        "noul": 0.14,
-        "text": "Category: \"समसामायिक\" (Page 45) Browsing: आखिर वह कौन सी मजबूरियां थी जिसे सुशांत समझ न सकें? खेत मुस्काते हैं, किसान और हल-बैल जब आते हैं! एक नेपाली की चाहतः क"
+        "id": "a88a20f0c6ec0e5d",
+        "noul": 0.44,
+        "text": "Diane se pucho ki what shes having for lunch"
       },
       {
-        "id": "e76ecf9f8299d447",
+        "id": "56e8350de262d74e",
+        "noul": 0.49,
+        "text": "टोरंटो - जैसा कि हाल ही में रिपोर्ट किया गया ओमिक्रोन संस्करण डेल्टा को दुनिया के प्रमुख संस्करण के रूप में बदलने के लिए तैयार है, एक भारतीय मूल के शोधकर्ता के "
+      },
+      {
+        "id": "69ec952d0dea845a",
+        "labeled": "hi",
+        "jev": "hi-Latn",
+        "text": "माननीय सभी व्यापारी एंव टैक्स सलाहकारो से निवेदन है कि आप ओर हम दोनो जी.एस.टी.पोर्टल से परेशान है इसका मूल उद्देश्य है कि सरकार जुर्माना किस तरह इक्कठा कर सके ज"
+      },
+      {
+        "id": "69ec952d0dea845a",
         "noul": 0.37,
-        "text": "रिटेल स्टोर चलाने वाली कंपनी डी-मार्ट के सीईओ इग्नेशियस नेविल नोरोन्हा देश के सबसे अमीर सीईओ बन गए हैं नोरोन्हा के पास 1,000 करोड रुपये से अधिक की कुल संपत्ति ह"
+        "text": "माननीय सभी व्यापारी एंव टैक्स सलाहकारो से निवेदन है कि आप ओर हम दोनो जी.एस.टी.पोर्टल से परेशान है इसका मूल उद्देश्य है कि सरकार जुर्माना किस तरह इक्कठा कर सके ज"
       },
       {
-        "id": "7ec641c7598f3067",
-        "noul": 0.45,
-        "text": "आईसीसी ने वर्ल्ड टेस्ट चैंपियनशिप फाइनल से पहले एक वीडियो शेयर किया है, जिसमें ऑस्ट्रेलियाई खिलाडी, विराट कोहली को लेकर अपना अपना पक्ष रख रहे हैं वर्ल्ड टेस्ट च"
+        "id": "b3489cb140a04e51",
+        "noul": 0.29,
+        "text": "समाज की झकझोर देने वाली कुप्रथा को उजागर करते शो में प्रतिमा कनन , रवि गोसाईं, चाहत पाण्डेय जैसे कलाकार हैं दंगल टीवी की खासियत यह रही है कि वह शुरू से टीवी के "
       },
       {
-        "id": "b12bb189ae52da9a",
-        "noul": 0.28,
-        "text": "0/0 ki value toh 1 ho hi sakti hai waise bhi tan is derived from sine and cosine, sincostan or 010"
+        "id": "5616062b4d2c408a",
+        "noul": 0.16,
+        "text": "पास का मारोप न गाया जा सके पापा से फिसका सारा संगठन बिगड गाठा छ यही मारण है कि प्रतिवेदनों की एक सागोपान व्यवस्था की महतारमा हुई है इससे पदापान में बहुत कम अवसर"
       },
       {
-        "id": "a8cb912d92fbb212",
-        "noul": 0.33,
-        "text": "Pandora par top hits play kare"
-      },
-      {
-        "id": "8f21d0a4c96a8173",
+        "id": "562f9125ca7a3e09",
         "noul": 0.43,
-        "text": "तो एक से एक वीभत्स और रोमांचक चित्र भी हैं वर्षा में खेत की मेड पर से गुजरता हुआ यात्री धान रोपने वाली कृपक की ललनात्रों की सुरीली और मद भरी कण्ठ लहरी सुनता है,"
+        "text": "Louis ko text karo ki sounds great"
       },
       {
-        "id": "25e350ee240e96f5",
-        "noul": 0.3,
-        "text": "Alarms create karo 8 pm and 11 pm today"
+        "id": "d53d139af34ab27c",
+        "noul": 0.22,
+        "text": "Don't Miss! - Travel आखिर क्यों कोई नहीं कर पाया कैलाश पर्वत की चढाई? क्या है इसका वैज्ञानिक कारण? HOT Pics: बॉलीवुड में धमाकेदार एंट्री. . KHAN के साथ. . सिर्फ"
       },
       {
-        "id": "1cf2f48dcafe4615",
-        "noul": 0.26,
-        "text": "बेंगलुरु के चेन्नास्वामी स्टेडियम में बांग्लादेश से मैच के लिए जब कोहली प्रैक्टिस के लिए पहुंचे उनके प्रशंसकों ने उन्हें घेर लिया कोहली ने भी खुशी-खुशी सेल्फी ख"
-      },
-      {
-        "id": "084b31333a763d2a",
-        "noul": 0.36,
-        "text": "जिनके दिल रोमांस और अलगाव के लिए उत्सुक हैं, उनके लिए बेंटोटा की तुलना में श्रीलंका के पूरे द्वीप पर कोई बेहतर जगह नहीं है प्रकृति ने खुद को एक खूबसूरत ओएसिस प्"
+        "id": "200327fb26f70f11",
+        "labeled": "hi",
+        "jev": "hi-Latn",
+        "text": "कैसे swatter अपने हाथों से कागज के बने हैं? एक बच्चे के रूप में, हमेशा अपने आप को और अपने दोस्तों का मनोरंजन करने के लिए अच्छा करने के लिए पर्याप्त कल्पना की है"
       }
     ]
   },
   "local_state": {
-    "local_state_hits": 30,
-    "jev_calls_or_misses": 311,
-    "total_judgments_stored": 651
+    "local_state_hits": 346,
+    "jev_calls_or_misses": 0,
+    "total_judgments_stored": 2118
   }
 }

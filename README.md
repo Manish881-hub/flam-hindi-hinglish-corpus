@@ -23,6 +23,13 @@ locally in `judgments/jev_state.jsonl`.
 .venv/bin/python src/sample.py out
 ```
 
+Final corpus: **315,049 docs** (171,092 Hindi Devanagari + 143,957 Hinglish)
+from 372,885 input docs across 3 sources.
+
+Running on an unseen file needs no code changes (generic extractor handles
+unknown schemas and nested columns); force a column with
+`./run.sh raw out --text-column NAME`.
+
 Outputs in `out/`:
 
 | file | contents |
@@ -55,14 +62,25 @@ are audited by Jev in a separate pass:
 export TYPESAFE_API_KEY=...   # required only for fresh judgments
 .venv/bin/python src/jev_judge.py raw out        # calls Jev on misses
 .venv/bin/python src/jev_judge.py raw out --offline   # replay from local state only
+.venv/bin/python src/jev_bench.py raw out        # benchmarks B1-B4
 ```
 
 Every judgment is appended to `judgments/jev_state.jsonl` (content-hash
-keyed, so reruns never re-bill) and summarized in
-`judgments/jev_judgments.json`. The audit drove two real pipeline fixes
-(see DECISIONS.md §4): a mojibake rule that was deleting ~30k clean Hindi
-news docs, and a min-length cutoff that deleted short Hinglish commands.
-Funnel delta from the fixes: 299,760 → 317,864 kept docs.
+keyed, so reruns never re-bill) and summarised in
+`judgments/jev_judgments.json` and `judgments/jev_bench.json`.
+
+**What the audit actually changed** (details in DECISIONS.md):
+
+| finding | action |
+|---|---|
+| `too_short` false-positive rate 1.0 | MIN_CHARS 30→20, which exposed an 18:1 language bias in the length filter |
+| 21 langid disagreements, pipeline right in 2 | Hindi postpositions as strong markers + vocabulary from the adjudicated cases → **1 disagreement** |
+| J=0.714 pairs judged *distinct* (Wednesday vs Tuesday), J≥0.75 *duplicates* | near-dup threshold 0.70 → **0.75** |
+| `en` bucket: 60% agreement, noul 0.515 | English labelled but not emitted (scope call, cost documented) |
+
+Benchmarks (`jev_bench.py`): B1 corpus quality per language, B2 the
+MIN_CHARS decision A/B, B3 eval-set quality distribution, B4 langid
+disagreement adjudication.
 
 ## Layout
 
@@ -74,6 +92,7 @@ src/filters.py               quality filters + Indian PII redaction
 src/dedup.py                 exact sha1 + MinHash/LSH near-dup (J≥0.7, exact-verified)
 src/eval.py                  eval holdout + exact/normalized/near contamination
 src/jev_judge.py             TypeSafe judgment layer (local state in judgments/)
+src/jev_bench.py             Jev benchmarks B1-B4 (quality, decisions, evals)
 src/repair.py                crash-repair for torn gzip/ledger
 judgments/                   Jev local judgment state + report (committed)
 DECISIONS.md                 the judgment calls, with evidence
