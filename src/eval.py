@@ -42,7 +42,16 @@ def holdout(clean_path):
     eval_items = []
     for lang in ("hi", "hi-Latn"):
         pool = by_lang[lang]
-        take = min(EVAL_SIZE // 2, len(pool))
+        # Cap the holdout at a FRACTION of the pool, not the whole pool.
+        # On a small follow-up file (50-100 rows) taking min(200, len) would
+        # swallow every kept doc and leave clean/ empty. At most 1/5 of a
+        # language's docs are held out, and at least one doc is always left
+        # in the training corpus.
+        take = min(EVAL_SIZE // 2, max(1, len(pool) // 5))
+        if len(pool) - take < 1:
+            take = max(0, len(pool) - 1)
+        if take <= 0:
+            continue
         idxs = sorted(rng.sample(range(len(pool)), take))
         eval_items.extend(pool[i] for i in idxs)
     return eval_items
