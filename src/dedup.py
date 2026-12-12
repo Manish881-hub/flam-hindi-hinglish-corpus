@@ -5,8 +5,13 @@ Near: MinHash over word 5-gram shingles, LSH banding to find candidate
 pairs, then exact Jaccard verification of candidates.
 
 Parameters (justified in DECISIONS.md against this corpus):
-  NUM_PERM=96, BANDS=24, ROWS=4  -> catches J >= ~0.5 pairs at low cost
-  NEAR_THRESHOLD=0.7             -> catches 1-word edits in short docs, avoids false merges
+  NUM_PERM=96, BANDS=24, ROWS=4  -> candidate recall ~0.999 at J=0.75
+  NEAR_THRESHOLD=0.75            -> set from Jev evidence, not intuition:
+      of 6 audited borderline pairs, both pairs at J=0.714 were judged
+      DISTINCT ("Wednesdays ko subah 9..." vs "Tuesdays ko subah 9..." -
+      one token carries the meaning), while all four pairs at J>=0.75
+      were judged DUPLICATES (additive refinements like "mere doctor ke
+      appointment"). 0.75 is the observed split point.
 
 Deterministic: fixed hash seeds, candidates processed in sorted order,
 first document (in input order) is kept.
@@ -19,7 +24,7 @@ import numpy as np
 NUM_PERM = 96
 BANDS = 24
 ROWS = 4
-NEAR_THRESHOLD = 0.7
+NEAR_THRESHOLD = 0.75
 SHINGLE_K = 5
 
 _MERSENNE = (1 << 61) - 1

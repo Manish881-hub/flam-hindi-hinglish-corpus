@@ -365,6 +365,21 @@ def audit_filters(ledger, raw_dir, client, st, rng):
                 continue
             shown = dedup_stage_text(raw)  # ~what the filter saw
             if stage == "langid":
+                # 'lang_other' docs were labelled 'other'; 'en_out_of_scope'
+                # docs were labelled 'en' and dropped for SCOPE, so asking
+                # "what language is it" is the wrong question there - ask
+                # the keep/drop question instead.
+                if reason == "lang_en_out_of_scope":
+                    res = ask(shown, Q_FILTER, client, st)
+                    if "error" in res:
+                        continue
+                    n += 1
+                    if res["verdict"] == "drop":
+                        agree += 1
+                    else:
+                        fps.append({"id": r["id"], "jev_says_keep": True,
+                                    "text": shown[:160]})
+                    continue
                 res = ask(shown, Q_LANGID, client, st)
                 if "error" in res:
                     continue
