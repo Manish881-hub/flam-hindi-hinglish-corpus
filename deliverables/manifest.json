@@ -15,14 +15,14 @@
   "counts": {
     "input": 372885,
     "stage_langid": 10010,
-    "stage_kept": 315249,
-    "stage_filter": 8626,
-    "stage_dedup_exact": 36766,
-    "stage_dedup_near": 2234
+    "stage_kept": 313952,
+    "stage_filter": 8597,
+    "stage_dedup_exact": 35853,
+    "stage_dedup_near": 4473
   },
   "lang_counts": {
-    "hi-Latn": 144057,
-    "hi": 171192
+    "hi-Latn": 142731,
+    "hi": 171221
   },
   "sources": {
     "sangraha-hin": {

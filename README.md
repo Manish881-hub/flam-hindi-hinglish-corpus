@@ -26,7 +26,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python src/sample.py out
 ```
 
-Final corpus: **315,049 docs** (171,092 Hindi Devanagari + 143,957 Hinglish)
+Final corpus: **313,752 docs** (171,121 Hindi Devanagari + 142,631 Hinglish)
 from 372,885 input docs across 3 sources.
 
 `run.sh` calls `.venv/bin/python`, so create the venv at the repo root as
@@ -55,7 +55,7 @@ A copy of the eval set, sample, contamination report and manifest lives in
 | file | contents |
 |---|---|
 | `deliverables/sample.jsonl` | the 1,000-row corpus sample, plain text (renders on GitHub) |
-| `deliverables/ledger_sample.jsonl` | 4,129 ledger rows, stratified so every `stage`/`reason` is represented (2,000 kept + up to 300 per drop reason) |
+| `deliverables/ledger_sample.jsonl` | 4,100 ledger rows, stratified so every `stage`/`reason` is represented (2,000 kept + up to 300 per drop reason) |
 | `deliverables/eval.jsonl` | the 200-item eval set |
 | `deliverables/contamination.jsonl` | leak report (empty on this run — see DECISIONS.md §5 for the positive control proving the check works) |
 | `deliverables/manifest.json` | sources, thresholds, funnel counts |
