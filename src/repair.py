@@ -19,11 +19,13 @@ import sys
 
 def stream_corpus(path, corpus_ids):
     """One pass over the corpus: collect ids and complete rows.
-    Returns (rows, truncated) where rows are raw bytes lines (without \\n)
-    valid only if truncated is True."""
+    Returns (rows, truncated). A missing corpus is not 'truncated' - it means
+    no docs were committed yet, so every kept ledger row must be reprocessed."""
     rows = []
     buf = b""
     truncated = False
+    if not os.path.exists(path):
+        return rows, False
     try:
         with gzip.open(path, "rb") as f:
             while True:
@@ -59,6 +61,8 @@ def main():
                 g.write(l.decode("utf-8", "replace") + "\n")
         os.replace(tmp, clean)  # atomic: never a half-written corpus
         print(f"corpus: salvaged {len(rows)} complete rows, atomically rewrote")
+    elif not os.path.exists(clean):
+        print("corpus: not created yet (fresh or interrupted before first write)")
     else:
         print(f"corpus: intact ({len(corpus_ids)} rows)")
 

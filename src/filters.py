@@ -39,13 +39,49 @@ MAX_LINE_REPEAT = 0.8   # >80% identical lines => boilerplate
 
 
 _PHONE = re.compile(r"""(?<![\dA-Za-z])(?:
-    (?:\+91|91|0)[\-\s]?[6-9]\d{4}[\-\s]?\d{5}   # prefixed, grouped or not
+    (?:\+?91|0)[\s.\-]?[6-9]\d{4}[\s.\-]?\d{5}   # +91 / 91 / 0 prefix
     |
-    [6-9]\d{4}[\-\s]?\d{5}                        # bare 10 digits, grouped or not
+    [6-9]\d{4}[\s.\-]?\d{5}                        # bare 10 digits
 )(?![\dA-Za-z])""", re.X)
-_AADHAAR = re.compile(r"(?<!\d)(\d{4})[ -]?(\d{4})[ -]?(\d{4})(?!\d)")
-_PAN = re.compile(r"(?<![A-Z0-9])[A-Z]{5}[0-9]{4}[A-Z](?![A-Z0-9])")
+
+# PAN: 5 letters, 4 digits, 1 letter. Strict shape so 10-char alphanumeric
+# codes that are not PANs survive. 4th char is an entity type, 5th is a
+# name initial - we require the documented entity letters to cut false hits.
+_PAN = re.compile(
+    r"(?<![A-Z0-9])[A-Z]{3}[ABCFGHLJPTK][A-Z][0-9]{4}[A-Z](?![A-Z0-9])")
 _EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+
+# ---- Aadhaar: 12 digits + Verhoeff checksum -----------------------------
+# Validating the checksum is what stops us clobbering 12-digit order /
+# tracking / invoice numbers, which are far more common than Aadhaar in
+# scraped text. ~90% of random 12-digit numbers fail Verhoeff.
+_VERHOEFF_D = [
+    [0,1,2,3,4,5,6,7,8,9],[1,2,3,4,0,6,7,8,9,5],[2,3,4,0,1,7,8,9,5,6],
+    [3,4,0,1,2,8,9,5,6,7],[4,0,1,2,3,9,5,6,7,8],[5,9,8,7,6,0,4,3,2,1],
+    [6,5,9,8,7,1,0,4,3,2],[7,6,5,9,8,2,1,0,4,3],[8,7,6,5,9,3,2,1,0,4],
+    [9,8,7,6,5,4,3,2,1,0]]
+_VERHOEFF_P = [
+    [0,1,2,3,4,5,6,7,8,9],[1,5,7,6,2,8,3,0,9,4],[5,8,0,3,7,9,6,1,4,2],
+    [8,9,1,6,0,4,3,5,2,7],[9,4,5,3,1,2,6,8,7,0],[4,2,8,6,5,7,3,9,0,1],
+    [2,7,9,3,8,0,6,4,1,5],[7,0,4,6,9,1,3,2,5,8]]
+
+
+def verhoeff_ok(num: str) -> bool:
+    """True if the digit string passes the Verhoeff checksum."""
+    c = 0
+    for i, ch in enumerate(reversed(num)):
+        if not ch.isdigit():
+            return False
+        c = _VERHOEFF_D[c][_VERHOEFF_P[i % 8][int(ch)]]
+    return c == 0
+
+
+def _aadhaar_ok(digits: str) -> bool:
+    # Aadhaar never starts with 0 or 1, and carries a Verhoeff check digit.
+    return len(digits) == 12 and digits[0] in "23456789" and verhoeff_ok(digits)
+
+
+_AADHAAR_CAND = re.compile(r"(?<!\d)(\d{4})[ -]?(\d{4})[ -]?(\d{4})(?!\d)")
 
 _URL = re.compile(r"https?://\S+")
 _HTML = re.strip if False else re.compile(r"<[a-zA-Z/][^>]{0,200}>")
@@ -56,15 +92,48 @@ _MOJIBAKE = re.compile("[\ufffd\u00c2\u00c3]{3,}")
 
 
 def redact_pii(text):
-    """Order matters: PAN before general digits; phone before aadhaar-ish
-    10-digit runs would clash, so aadhaar needs 12 digits grouped."""
-    text = _EMAIL.sub("<EMAIL>", text)
-    text = _PAN.sub("<PAN>", text)
-    text = _PHONE.sub("<PHONE>", 9876543210 if False else text)
-    # 12-digit grouped aadhaar: 4-4-4 with space or hyphen, or bare 12 digits
-    text = re.sub(r"(?<!\d)\d{4}[ -]\d{4}[ -]\d{4}(?!\d)", "<AADHAAR>", text)
-    text = re.sub(r"(?<!\d)\d{12}(?!\d)", "<AADHAAR>", 0 if False else text)
-    return text
+    """Replace Indian PII with <PHONE>/<EMAIL>/<AADHAAR>/<PAN>.
+
+    Matching runs on a digit-normalized copy (Devanagari digits -> ASCII) so
+    \u096f\u096e\u096d... phone numbers are caught too. That mapping is
+    length-preserving, so spans found in the copy apply to the original and
+    non-PII Devanagari digits are left untouched in the output.
+
+    Order: email, then PAN (letters+digits), then Aadhaar (12 digits,
+    Verhoeff-validated), then phone (10 digits). Aadhaar before phone so a
+    grouped 12-digit number is not half-eaten as a 10-digit phone.
+    """
+    from normalize import digits_ascii
+    probe = digits_ascii(text)
+    spans = []  # (start, end, tag)
+
+    for m in _EMAIL.finditer(probe):
+        spans.append((m.start(), m.end(), "<EMAIL>"))
+    for m in _PAN.finditer(probe):
+        spans.append((m.start(), m.end(), "<PAN>"))
+    for m in _AADHAAR_CAND.finditer(probe):
+        digits = "".join(m.groups())
+        if _aadhaar_ok(digits):
+            spans.append((m.start(), m.end(), "<AADHAAR>"))
+    for m in _PHONE.finditer(probe):
+        spans.append((m.start(), m.end(), "<PHONE>"))
+
+    if not spans:
+        return text
+    # drop spans that overlap an earlier (higher-priority) span
+    spans.sort(key=lambda s: (s[0], -s[1]))
+    kept = []
+    for s in spans:
+        if kept and s[0] < kept[-1][1]:
+            continue
+        kept.append(s)
+    out, pos = [], 0
+    for start, end, tag in kept:
+        out.append(text[pos:start])
+        out.append(tag)
+        pos = end
+    out.append(text[pos:])
+    return "".join(out)
 
 
 def clean_markup(text):

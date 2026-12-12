@@ -146,6 +146,25 @@ def iter_lines(path, source_id):
             idx += 1
 
 
+def iter_csv(path, source_id):
+    """CSV/TSV: one document per row, longest text cell (skips the header
+    row when it looks like a header)."""
+    import csv
+    delim = "\t" if path.lower().endswith(".tsv") else ","
+    idx = 0
+    with open(path, "rt", encoding="utf-8", errors="replace", newline="") as f:
+        reader = csv.reader(f, delimiter=delim)
+        for row in reader:
+            cells = [c for c in row if isinstance(c, str)]
+            text = max(cells, key=len) if cells else None
+            if idx == 0 and text and text.strip().lower() in {
+                    "text", "content", "sentence", "body", "doc"}:
+                idx += 1
+                continue  # header row
+            yield doc_id(source_id, os.path.basename(path), idx), text
+            idx += 1
+
+
 def iter_file(path, source_id):
     """Dispatch on extension. Used for both known and unknown files."""
     name = os.path.basename(path).lower()
@@ -153,5 +172,7 @@ def iter_file(path, source_id):
         yield from iter_parquet(path, source_id)
     elif name.endswith((".jsonl", ".json", ".json.gz")):
         yield from iter_jsonl(path, source_id)
+    elif name.endswith((".csv", ".tsv")):
+        yield from iter_csv(path, source_id)
     else:
         yield from iter_lines(path, source_id)

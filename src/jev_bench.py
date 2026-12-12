@@ -35,7 +35,9 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from jev_judge import (JevState, ask, Q_CORPUS, Q_EVAL, Q_ADJUDICATE,  # noqa: E402
-                       Q_FILTER, STATE_DIR)
+                       Q_FILTER, Q_PAIR, STATE_DIR)
+from dedup import (NearDupIndex, minhash, shingles, shingle_hashes,  # noqa: E402
+                   jaccard64)
 from normalize import basic                    # noqa: E402
 from filters import clean_markup               # noqa: E402
 from langid import classify                    # noqa: E402
@@ -190,6 +192,57 @@ def bench_eval_set(eval_items, client, st):
     }
 
 
+def bench_threshold(rows, client, st, n_per_band=12):
+    """B5: validate the near-dup threshold on the CURRENT corpus.
+
+    The corpus was deduped at J>=0.75, so any pair still present with
+    J in [0.70, 0.75) is exactly the set that a 0.70 threshold would have
+    merged and 0.75 keeps. Asking Jev whether those pairs are duplicates
+    or distinct is a direct test of the threshold decision: if most are
+    distinct, 0.75 is right; if most are duplicates, 0.70 was right.
+    """
+    rng = random.Random(SEED)
+    sample = rng.sample(rows, min(30000, len(rows)))
+    idx = NearDupIndex(threshold=0.70)
+    band = []
+    for d in sample:
+        sh = shingles(d["text"])
+        sig = minhash(sh)
+        dup = idx.check(d["id"], sig, sh)
+        if dup is not None:
+            j = jaccard64(shingle_hashes(sh), idx.seen_sigs[dup][1])
+            if 0.70 <= j < 0.75:
+                band.append((j, d["text"], dup))
+        idx.add(d["id"], sig, sh)
+
+    texts = {d["id"]: d["text"] for d in sample}
+    picked = rng.sample(band, min(n_per_band, len(band))) if band else []
+    judged = {"duplicates": 0, "distinct": 0}
+    cases = []
+    for j, a, dup_id in picked:
+        b = texts.get(dup_id)
+        if b is None:
+            continue
+        state = f"PASSAGE A:\n{a[:1200]}\n\nPASSAGE B:\n{b[:1200]}"
+        r = ask(state, Q_PAIR, client, st)
+        if "error" in r:
+            continue
+        judged[r["verdict"]] += 1
+        cases.append({"jaccard": round(j, 3), "jev": r["verdict"],
+                      "a": a[:120], "b": b[:120]})
+    total = judged["duplicates"] + judged["distinct"]
+    return {
+        "band": "0.70-0.75 (kept at 0.75, would be merged at 0.70)",
+        "pairs_found_in_30k_sample": len(band),
+        "judged": total,
+        "duplicates": judged["duplicates"],
+        "distinct": judged["distinct"],
+        "verdict": ("0.75 justified" if judged["distinct"] > judged["duplicates"]
+                    else "0.70 would have been better" if total else "no pairs"),
+        "cases": cases,
+    }
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     if len(args) < 2:
@@ -217,7 +270,6 @@ def main():
     print("B1 corpus quality by language ...")
     report["B1_corpus_quality"], disagreements = bench_corpus_quality(
         rows, client, st, per_lang)
-    del rows
 
     print(f"B4 adjudicating {len(disagreements)} langid disagreements ...")
     adj = adjudicate(disagreements, client, st)
@@ -235,6 +287,10 @@ def main():
 
     print("B3 eval-set benchmark ...")
     report["B3_eval_set"] = bench_eval_set(eval_items, client, st)
+
+    print("B5 near-dup threshold validation ...")
+    report["B5_threshold_validation"] = bench_threshold(rows, client, st)
+    del rows
 
     report["local_state"] = st.stats()
     if client is not None:

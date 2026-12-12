@@ -124,6 +124,7 @@ Q_FILTER = ["filter_verdict"]
 Q_LANGID = ["langid_verdict"]
 Q_CORPUS = ["corpus_lang", "corpus_natural"]
 Q_ADJUDICATE = ["adjudicate_lang"]
+Q_PII = ["pii_residual"]
 
 
 def build_questions(question_names):
@@ -164,6 +165,27 @@ def build_questions(question_names):
                     "drop": ("Spam, boilerplate, garbled encoding, "
                              "meaningless fragments, or otherwise useless "
                              "for training"),
+                }),
+        }
+    if question_names == Q_PII:
+        # Recall audit: the redactor already ran, so any identifier Jev can
+        # still see is a MISS. Placeholders (<PHONE> etc.) are expected.
+        return {
+            "verdict": Choice(
+                instructions=("This text has already been through PII "
+                              "redaction, which replaces identifiers with "
+                              "tokens like <PHONE>, <EMAIL>, <AADHAAR>, "
+                              "<PAN>. Ignore those tokens. Does any REAL "
+                              "personal identifier remain in the text?"),
+                criteria={
+                    "clean": ("No real phone number, email address, "
+                              "Aadhaar number or PAN remains. Ordinary "
+                              "numbers (years, prices, counts, dates, "
+                              "pincodes, order ids) are not personal "
+                              "identifiers"),
+                    "residual_pii": ("At least one real personal "
+                                     "identifier is still visible, e.g. a "
+                                     "phone number, email, Aadhaar or PAN"),
                 }),
         }
     if question_names == Q_ADJUDICATE:
@@ -440,6 +462,43 @@ def audit_corpus(clean_path, client, st, rng, n=80):
             "flagged": low[:10]}
 
 
+def audit_pii(clean_path, client, st, rng, n=120):
+    """Recall audit of PII redaction: sample corpus docs (biased toward
+    docs that still contain digits) and ask Jev whether any real identifier
+    survived. Any 'residual_pii' verdict is a redactor miss."""
+    with_digits, other = [], []
+    with gzip.open(clean_path, "rt", encoding="utf-8") as f:
+        for line in f:
+            d = json.loads(line)
+            (with_digits if any(c.isdigit() for c in d["text"])
+             else other).append(d)
+    # oversample digit-bearing docs: that is where misses can hide
+    take_d = min(n, len(with_digits))
+    sample = rng.sample(with_digits, take_d) if take_d else []
+    rest = max(0, n - take_d)
+    if rest and other:
+        sample += rng.sample(other, min(rest, len(other)))
+
+    judged = clean = 0
+    misses = []
+    for d in sample:
+        r = ask(d["text"], Q_PII, client, st)
+        if "error" in r:
+            continue
+        judged += 1
+        if r["verdict"] == "clean":
+            clean += 1
+        else:
+            misses.append({"id": d["id"], "text": d["text"][:220]})
+    return {
+        "judged": judged,
+        "clean": clean,
+        "residual_pii_found": len(misses),
+        "recall_estimate_pct": round(100.0 * clean / judged, 1) if judged else None,
+        "misses": misses[:10],
+    }
+
+
 def main():
     if len(sys.argv) < 3:
         print("usage: jev_judge.py <raw_dir> <out_dir> [--offline]")
@@ -472,6 +531,8 @@ def main():
     report["filter_audit"] = audit_filters(ledger, raw_dir, client, st, rng)
     print("D. corpus quality ...")
     report["corpus_quality"] = audit_corpus(clean_path, client, st, rng)
+    print("E. PII redaction recall ...")
+    report["pii_recall"] = audit_pii(clean_path, client, st, rng)
     report["local_state"] = st.stats()
 
     if not offline:

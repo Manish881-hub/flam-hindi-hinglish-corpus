@@ -40,7 +40,15 @@ _A, _B = _init_hashes()
 
 
 def shingles(text, k=SHINGLE_K):
-    words = text.split()
+    """Word k-gram shingles, LOWERCASED.
+
+    Case-insensitivity is required: without it "Kya tumne ye movie dekhi
+    hai?" and "kya tumne ye movie dekhi hai?" score J=0.33 and both survive
+    dedup (1,174 such case-only duplicate docs were found in the corpus).
+    Lowercasing is standard for near-dup detection and does not merge
+    meaningfully different text.
+    """
+    words = text.lower().split()
     if len(words) < k:
         if len(words) >= 2:
             return {" ".join(words)}

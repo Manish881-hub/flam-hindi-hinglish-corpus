@@ -27,20 +27,30 @@ def main():
             by_lang.setdefault(d["lang"], []).append(line.rstrip("\n"))
 
     total = sum(len(v) for v in by_lang.values())
+    if total == 0:
+        print("sample: corpus is empty, nothing to write")
+        with gzip.open(out_path, "wt", encoding="utf-8"):
+            pass
+        return
+    # A tiny corpus (e.g. the follow-up's messy file) must not crash:
+    # take everything rather than asking for more rows than exist.
+    target = min(SAMPLE_SIZE, total)
     rng = random.Random(SEED)
     # Proportional allocation with largest-remainder rounding so the sample
-    # is EXACTLY SAMPLE_SIZE rows (naive per-language round() can sum to
-    # 999 or 1001).
+    # is EXACTLY `target` rows (naive per-language round() can sum to
+    # target-1 or target+1).
     langs = sorted(by_lang)
-    exact = {l: SAMPLE_SIZE * len(by_lang[l]) / total for l in langs}
+    exact = {l: target * len(by_lang[l]) / total for l in langs}
     take = {l: int(exact[l]) for l in langs}
-    short = SAMPLE_SIZE - sum(take.values())
+    short = target - sum(take.values())
     for l in sorted(langs, key=lambda x: exact[x] - take[x], reverse=True)[:short]:
         take[l] += 1
     picked = []
     for lang in langs:
         pool = by_lang[lang]
         k = min(take[lang], len(pool))
+        if k <= 0:
+            continue
         idxs = sorted(rng.sample(range(len(pool)), k))
         picked.extend(pool[i] for i in idxs)
 
